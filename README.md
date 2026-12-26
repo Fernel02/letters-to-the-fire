@@ -1,6 +1,6 @@
 # Letters to the fire
 
-A cozy multiplayer game for New Year's Eve: a 3D world drawn entirely in ASCII characters. Design an avatar, walk around a snowy clearing, write letters to the old year and burn them in the bonfire. In the last minutes before midnight the letters are read out in a random order and every player gets a premonition for the new year. Then the countdown hits zero and the fireworks start.
+A cozy multiplayer game for New Year's Eve: a 3D world drawn entirely in ASCII characters. Design an avatar, walk around a snowy clearing, sit on the log benches, write letters to the old year and burn them in the bonfire. In the last minutes before midnight the letters are read out in a random order and every player gets a premonition for the new year. Then the countdown hits zero and the fireworks start.
 
 **Play:** https://fernel02.github.io/letters-to-the-fire/
 
