@@ -47,8 +47,6 @@ input[type=text]{width:100%;min-height:44px;padding:0 12px;background:#04161c;bo
 .pick span{display:grid;place-items:center;height:100%;border-radius:3px;font-size:14px;border:1px solid #5d8f8b}
 .pick input:checked+span{outline:2px solid #fff;outline-offset:2px}
 .pick input:focus-visible+span{outline:3px dashed #fff}
-.step{display:flex;align-items:center;gap:12px}.step output{font-size:22px;min-width:2ch;text-align:center}
-.step button{width:44px;padding:0}
 #letter{color-scheme:light;background:var(--paper);color:var(--pen);border:0;width:min(500px,calc(100% - 32px))}
 #letter textarea{display:block;width:100%;height:min(236px,32vh);resize:none;border:0;padding:0;color:var(--pen);line-height:28px;background:repeating-linear-gradient(transparent 0 27px,#d9a9b0 27px 28px) local}
 #letter textarea:focus{outline:0}
@@ -61,7 +59,7 @@ input[type=text]{width:100%;min-height:44px;padding:0 12px;background:#04161c;bo
 @media(min-width:900px){#join{margin-left:5vw;width:400px}#letter{margin-right:5vw;width:min(500px,40vw)}}
 @media(max-width:899px){#join,#letter{margin-bottom:10px;padding:16px}#join fieldset{margin:9px 0}#jp{display:none}#join h2{font-size:20px}h1{font-size:16px}#join .pick label{height:40px}}
 #status,#help{background:#04161ca6;padding:3px 10px;border-radius:3px}
-body:has(#join[open],#letter[open]) :is(#tools,footer,#stick){visibility:hidden}
+body:has(#join[open],#letter[open]) :is(#tools,#menu,#count,footer,#stick){visibility:hidden}
 #nogl{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
 /* everything on top is plain characters on the same black */
 :root{--deep:#02060a;--bg:#02080b;--box:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42' fill='%238fc0bb' font-family='monospace' font-size='16' text-anchor='middle'%3E%3Ctext x='7' y='12'%3E+%3C/text%3E%3Ctext x='21' y='12'%3E-%3C/text%3E%3Ctext x='35' y='12'%3E+%3C/text%3E%3Ctext x='7' y='26'%3E|%3C/text%3E%3Ctext x='35' y='26'%3E|%3C/text%3E%3Ctext x='7' y='40'%3E+%3C/text%3E%3Ctext x='21' y='40'%3E-%3C/text%3E%3Ctext x='35' y='40'%3E+%3C/text%3E%3C/svg%3E")}
@@ -71,7 +69,6 @@ button::before{content:"[ "}button::after{content:" ]"}
 button:hover{background:#0d2a30}
 button.main,#letter button.main{background:var(--bg);color:var(--fire)}button.main:hover{background:#2a120c}
 button.main::before{content:"[> "}
-.step button{width:auto}
 dialog,#letter{border:14px solid;border-image:var(--box) 14 round;border-radius:0;background:var(--bg);padding:12px;color:var(--ink)}dialog::backdrop{background:none}
 input[type=text]{border:0;border-radius:0;background:#0b2026}
 .pick span{border:0;border-radius:0;background:none}
@@ -80,14 +77,18 @@ input[type=text]{border:0;border-radius:0;background:#0b2026}
 #letter button{color:var(--ink)}#left{color:var(--dim)}
 #letter .opt{position:relative}#letter .opt input{position:absolute;opacity:0;width:36px;height:30px}#letter .opt span::before{content:"[ ] "}#letter .opt input:checked+span::before{content:"[x] "}#letter .opt input:focus-visible+span{outline:2px solid #fff}
 #stick{border:0;border-radius:0;background:none}#stick::before{content:"  ^  \A\A<   >\A\A  v  ";white-space:pre;position:absolute;inset:0;font-size:22px;line-height:23px;text-align:center;color:#e6f4ef}#stick i{background:none;border-radius:0;display:grid;place-items:center;font:600 30px/1 "IBM Plex Mono",monospace;color:var(--fire)}#stick i::before{content:"@"}
-body.show :is(#tools,#help,h1){visibility:hidden}
+body.show :is(#tools,#menu,#help,h1){visibility:hidden}
 #join fieldset{margin:8px 0}#join .pick label{height:36px}
 @media(max-height:720px){#jp{display:none}}
+#count{margin:0;padding:2px 10px;background:var(--bg);white-space:nowrap;pointer-events:none;font-size:18px;position:absolute;left:50%;top:6px;transform:translateX(-50%)}#count b{color:var(--fire);font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}#count.last b{color:#ff5a3c;font-size:32px}
+#menu{display:none}
+@media(min-width:760px){#tools{flex-direction:column;align-items:flex-start;right:auto;gap:2px}}
+@media(max-width:759px){#count{top:52px;font-size:15px}#menu{display:block;font-size:14px}#tools{flex-direction:column;align-items:flex-end;left:auto;right:10px;gap:2px}#tools:not(.open){display:none}}
 </style></head><body>
 <canvas id="cv" role="img" aria-label="3D snowy forest clearing with a bonfire, drawn in ASCII characters"></canvas>
-<header><h1>Letters to the fire</h1><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></header>
+<header><h1>Letters to the fire</h1><p id="count" role="timer"><span id="cwhat"></span> <b id="cnum"></b></p><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share><button id="menu" aria-expanded="false" aria-controls="tools">Menu</button></header>
 <nav id="tools" aria-label="Game">
- <button id="swap" hidden></button><button id="inv" hidden>Copy invite link</button><button id="circle">Circle</button><button id="add" hidden>Add a friend here</button>
+ <button id="swap" hidden></button><button id="inv" hidden>Copy invite link</button><button id="circle">About this fire</button><button id="add" hidden>Add a friend here</button>
  <button id="snd" aria-pressed="false">Sound off</button>
 </nav>
 <footer id="bar">
@@ -100,12 +101,11 @@ body.show :is(#tools,#help,h1){visibility:hidden}
 
 <dialog id="join" aria-labelledby="jh"><form id="jf">
  <h2 id="jh">Come sit by the fire</h2>
- <p id="jp">Write down what you want to leave in the old year, then burn it. The last letter sets off the sky.</p>
+ <p id="jp">Write down what you want to leave in the old year, then burn it. Come back before midnight, when the letters are read out and the sky goes off.</p>
  <label for="nm">Your name</label><input id="nm" type="text" maxlength="14" autocomplete="off" required>
  <fieldset><legend>Scarf and hat colour</legend><div id="cols" class="pick"></div></fieldset>
  <fieldset><legend>Hat</legend><div id="hats" class="pick"></div></fieldset>
  <fieldset><legend>Skin</legend><div id="skins" class="pick"></div></fieldset>
- <fieldset id="howmany"><legend>People in the circle</legend><div class="step"><button type="button" id="jm" aria-label="Fewer people">-</button><output id="jn">2</output><button type="button" id="jl" aria-label="More people">+</button></div></fieldset>
  <div class="row"><button class="main">Join the fire</button></div>
 </form></dialog>
 
@@ -113,18 +113,20 @@ body.show :is(#tools,#help,h1){visibility:hidden}
  <h2 id="lh">Dear old year,</h2>
  <textarea id="tx" maxlength="240" aria-labelledby="lh" placeholder="What are you letting go of?" required></textarea>
  <span id="left">240 characters left</span>
- <label class="opt"><input type="checkbox" id="pub"><span>Let my words rise with the sparks for everyone to read. Leave this off and the letter never leaves your screen.</span></label>
+ <label class="opt"><input type="checkbox" id="pub" checked><span>Read this out to everyone at the fire just before midnight. Untick it and your words never leave this device.</span></label>
  <div class="row"><button type="button" id="later">Later</button><button class="main">Fold the letter</button></div>
 </form></dialog>
 
 <dialog id="circ" aria-labelledby="ch">
- <h2 id="ch">The circle</h2>
- <p>Fireworks start once this many letters have burned. Everyone at the fire is always counted.</p>
- <div class="step"><button id="cm" aria-label="Fewer people">-</button><output id="cn">2</output><button id="cl" aria-label="More people">+</button></div>
+ <h2 id="ch">This fire</h2>
+ <p id="when"></p>
+ <p>You can close the page after burning a letter. Come back with the same link, on the same device and browser, and you and your letters will still be here.</p>
  <p id="net" style="margin-top:16px"></p>
  <div id="linkbox" hidden><label for="link">Invite link</label><input id="link" type="text" readonly></div>
- <div class="row" style="margin-top:14px"><button id="now">Start the fireworks now</button><button id="cx" class="main">Done</button></div>
+ <div class="row" style="margin-top:14px"><button id="cx" class="main">Done</button></div>
 </dialog>
+
+<dialog id="seer" aria-labelledby="sh"><h2 id="sh"></h2><p id="sp"></p><div class="row" style="margin-top:14px"><button id="sx" class="main">Close</button></div></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -134,16 +136,24 @@ const turn=(a,b)=>{const d=(b-a)%TAU;return d>Math.PI?d-TAU:d<-Math.PI?d+TAU:d};
 const PAL=[[255,122,102],[255,209,102],[124,240,192],[124,200,255],[255,158,216],[216,242,122]], CN=['Coral','Gold','Mint','Sky','Pink','Lime'];
 const HATS=['Bobble','Cat','Bunny','Topper'], SKIN=['#ffe0c7','#eebd94','#c98d62','#935d3b','#5c3825'];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const d0=new Date(), YEAR=String(d0.getFullYear()+(d0.getMonth()>5?1:0));
+// one midnight per fire: it travels in the invite link, so every time zone counts down to the same moment
+const MID=window.fireMidnight||(n=>+new Date(n.getFullYear()+1,0,1))(new Date()), YEAR=String(new Date(MID+13e8).getUTCFullYear());
 const uid=()=>Array.from({length:8},()=>'abcdefghjkmnpqrstuvwxyz23456789'[R()*31|0]).join('');
 
+/* ---------- countdown ---------- */
+const left=()=>(MID-Date.now())/1000, over=()=>Date.now()>=MID;
+function tick(){const t=Math.max(0,Math.ceil(left())),d=Math.floor(t/86400);$('cwhat').textContent=over()?'Happy new year':YEAR+' in';$('count').classList.toggle('last',t>0&&t<=10);
+  $('cnum').textContent=over()?YEAR:(d?d+'d ':'')+[t/3600%24,t/60%60,t%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');setTimeout(tick,1005-((Date.now()-MID)%1000+1000)%1000)}
+tick();
+
 /* ---------- shared game state: every page passes on what it knows, so the fire survives anyone leaving ---------- */
-let G={r:1,b:[],tg:[2,0],d:0};           // round, burned [[player,colour]], [circle size, revision], fireworks started
-let locals=[], act=0, remotes=new Map(), words=null, room=null, online=false, settled=false;
-const me=()=>locals[act], burned=i=>G.b.some(b=>b[0]===i);
+// b: letters [id,colour,name,words] (words are '' when kept secret; an id is the writer's id plus 0-2). rd: which letter or premonition was read in which slot
+let G={b:[],rd:{}};
+const PER=3, MAXL=60;
+let locals=[], act=0, remotes=new Map(), room=null, online=false, settled=false;
+const me=()=>locals[act], mine=i=>G.b.filter(b=>b[0].slice(0,8)===i).length;
 const people=()=>[...locals,...remotes.values()];
-const need=()=>Math.max(G.tg[0],new Set([...people().map(p=>p.i),...G.b.map(b=>b[0])]).size);
-const mk=(i,n,c,h,k,x,z)=>({i,n,c,h,k,x,z,tx:x,tz:z,a:Math.atan2(-x,-z),ta:Math.atan2(-x,-z),s:0,j:0,y:0,vy:0,walk:0,sp:0,go:null,toss:false,tt:0,throwT:0,draft:'',pub:false,blink:R()*4});
+const mk=(i,n,c,h,k,x,z)=>({i,n,c,h,k,x,z,tx:x,tz:z,a:Math.atan2(-x,-z),ta:Math.atan2(-x,-z),s:0,j:0,y:0,vy:0,walk:0,sp:0,go:null,toss:false,tt:0,throwT:0,draft:'',pub:true,blink:R()*4});
 
 /* ---------- 3D world ---------- */
 let gl=null;try{gl=new THREE.WebGLRenderer({canvas:$('cv'),antialias:false,powerPreference:'high-performance'})}catch{$('nogl').hidden=false;$('bar').hidden=$('tools').hidden=true}
@@ -277,7 +287,7 @@ const at=(a,n)=>{const b=new THREE.BufferAttribute(a,n);b.setUsage(THREE.Dynamic
 const pm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{px:{value:500}},vertexShader:'attribute vec3 c;attribute float s;uniform float px;varying vec3 v;void main(){v=c;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;float z=s*px/max(.4,-m.z);gl_PointSize=clamp(z,1.6,420.);v*=min(1.,.35+z*.45);}',
  fragmentShader:'varying vec3 v;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=1.-d;gl_FragColor=vec4(v*a*sqrt(a)*1.4,1.);}'});
 const pts=new THREE.Points(pg,pm);pts.frustumCulled=false;scene.add(pts);
-let P=[],flights=[],verses=[],rockets=[],landed=new Set(),nextRocket=0,sign=[],heat=.35,punch=0,flash=[0,0,0],finT=-1,time=0,fuel=0,fuel2=0;
+let P=[],flights=[],rockets=[],landed=new Set(),nextRocket=0,sign=[],heat=.35,punch=0,flash=[0,0,0],finT=-1,time=0,fuel=0,fuel2=0;
 const RAMP=[[0,.03,.004,.002],[.3,.48,.03,.008],[.6,1.05,.13,.015],[.85,1.2,.30,.05],[1,1.35,.56,.20]];
 function hot(v){v=clamp(v,0,1);for(let i=1;i<RAMP.length;i++)if(v<=RAMP[i][0]){const a=RAMP[i-1],b=RAMP[i],t=(v-a[0])/(b[0]-a[0]);return[lerp(a[1],b[1],t),lerp(a[2],b[2],t),lerp(a[3],b[3],t)]}return RAMP[4].slice(1)}
 const spark=(x,y,z,vx,vy,vz,c,life,o)=>{if(P.length<5600)P.push(Object.assign({x,y,z,vx,vy,vz,c,life,t:0,g:0,dr:1,s:.12},o))};
@@ -286,54 +296,54 @@ function flame(x0,y0,rad,h,k){const a=R()*TAU,r=Math.sqrt(R())*rad,n=G.b.length,
 // a ring of light rolling out over the snow
 function shock(c,n,v,big){for(let k=0;k<n;k++){const a=(k+R()*.6)/n*TAU,q=v*(.94+R()*.12);spark(Math.sin(a)*1.7,.2,Math.cos(a)*1.7,Math.sin(a)*q,0,Math.cos(a)*q,c.map(x=>x*.75),1.5+R()*.35,{s:big,ring:1,dr:.55})}
   spark(0,2,0,0,0,0,c,.7,{s:9*big,ball:1})}
-function land(i,c,txt,pub){
+function land(i,c){
   if(landed.has(i))return;landed.add(i);punch=calm?.5:1.25;shock(LIN[c],calm?70:170,12.5,.5);shock([1,.24,.04],calm?0:110,8,.42);thump();chime(landed.size);lights();
   for(let k=0;k<130;k++){const a=R()*TAU,v=1+R()*3.6;spark(0,1+R(),0,Math.cos(a)*v,1.5+R()*4,Math.sin(a)*v,R()<.6?LIN[c]:hot(.8),.8+R()*1.3,{g:3.4,s:.1+R()*.08})}
   for(let k=0;k<110;k++)spark((R()-.5)*.9,TOP,(R()-.5)*.9,(R()-.5)*1.4,1.6+R()*3,(R()-.5)*1.4,LIN[c],2+R()*2.6,{s:.13,w:R()*6,at:R()*1.4});
-  if(txt&&pub)verses.push({l:txt,c:PAL[c],t:0});refresh()}
-function toss(i,c,txt,pub){if(flights.some(f=>f.i===i)||landed.has(i))return;const p=people().find(q=>q.i===i),m=mesh(geo.paper,paperM,0,0,0);m.scale.setScalar(1.25);if(p)p.throwT=.5;
-  flights.push({i,c,txt,pub,t:0,m,x:p?p.x:3,y:p?ground(p.x,p.z)+1.5:2,z:p?p.z:3});whoosh()}
+  refresh()}
+function toss(i,c){if(flights.some(f=>f.i===i)||landed.has(i))return;const p=people().find(q=>q.i===i.slice(0,8)),m=mesh(geo.paper,paperM,0,0,0);m.scale.setScalar(1.25);if(p)p.throwT=.5;
+  flights.push({i,c,t:0,m,x:p?p.x:3,y:p?ground(p.x,p.z)+1.5:2,z:p?p.z:3});whoosh()}
 function boom(x,y,z,c,kind){const n=calm?50:kind===1?130:210,c2=LIN[R()*6|0];pop();if(!calm)flash=flash.map((f,i)=>Math.min(2.4,f+c[i]*1.5));
   for(let k=0;k<n;k++){let u=R()*2-1,a=R()*TAU,q=Math.sqrt(1-u*u),v=kind===1?7.5:kind===2?3+R()*4:8.5*Math.cbrt(R());if(kind===1){u*=.16;q=1}
     if(!k)spark(x,y,z,0,0,0,c,.55,{s:7,ball:1});spark(x,y,z,Math.cos(a)*q*v,u*v+(kind===1?Math.cos(a)*v*.45:0),Math.sin(a)*q*v,kind===0&&k%3===0?c2:c,kind===2?2.2+R()*1.3:1.3+R()*.9,{g:kind===2?1.5:1,dr:kind===2?.35:.24,s:.3,fw:1})}}
 const D={0:'01110100011001110101110011000101110',1:'00100011000010000100001000010001110',2:'01110100010000100110010001000011111',3:'11110000010000101110000010000111110',4:'00010001100101010010111110001000010',5:'11111100001111000001000011000101110',6:'01110100001000011110100011000101110',7:'11111000010001000100010000100001000',8:'01110100011000101110100011000101110',9:'01110100011000101111000010000101110'};
 function writeYear(){sign=[];[...YEAR].forEach((d,n)=>[...D[d]].forEach((b,k)=>{if(b==='1')for(const e of[0,.5])for(const f of[0,.5])sign.push({u:n*6+k%5+e-11.25,v:3.25-(k/5|0)-f,d:R()*.9,c:LIN[G.b.length?G.b[(n*7+k)%G.b.length][1]:n%6],p:R()*6})}))}
-function startFinale(){if(finT>=0)return;finT=0;nextRocket=1.3;punch=calm?.6:1.8;shock([1,.5,.16],calm?80:260,19,.75);view.held=false;roar();refresh()}
-function clearRound(){finT=-1;landed.clear();flights.forEach(f=>scene.remove(f.m));flights=[];verses=[];rockets=[];sign=[];words=null;lights();locals.forEach(p=>{p.s=0;p.toss=false;p.go=null;p.draft='';p.pub=false})}
+function startFinale(){if(finT>=0||!over())return;   // only the clock can start the fireworks
+  finT=0;nextRocket=1.3;punch=calm?.6:1.8;shock([1,.5,.16],calm?80:260,19,.75);view.held=false;roar();refresh()}
 
 /* ---------- simulation ---------- */
-const keys={},stick={x:0,y:0},view={yaw:.5,pitch:.3,dist:5,held:false,lift:.3,ox:0,oy:0};
+const keys={},stick={x:0,y:0},view={yaw:.5,pitch:.2,dist:5.4,held:false,lift:.3,ox:0,oy:0};
 let dirty=false,help=0;
 function walk(p,dx,dz,sp,dt){const x=p.x,z=p.z;p.x+=dx*sp*dt;p.z+=dz*sp*dt;
   for(const s of solid){const ex=p.x-s[0],ez=p.z-s[1],d=Math.hypot(ex,ez)||.001,m=s[2]+.3;if(d<m){const k=(m-d)/d;p.x+=ex*k-ez/d*(p.go?.6*sp*dt:0);p.z+=ez*k+ex/d*(p.go?.6*sp*dt:0)}}
   const r=Math.hypot(p.x,p.z);if(r>EDGE){p.x*=EDGE/r;p.z*=EDGE/r}
   p.a+=turn(p.a,Math.atan2(dx,dz))*ease(12,dt);tread(p,Math.hypot(p.x-x,p.z-z),dt);dirty=true}
 function tread(p,d,dt){const b=Math.floor(p.walk);p.walk+=d*1.25;p.moved=d/Math.max(dt,.001);if(Math.floor(p.walk)!==b&&p.y<.05&&Math.hypot(p.x,p.z)>2.6)print(p,Math.floor(p.walk)%2?1:-1)}
+function launch(){const b=G.b.length?G.b[R()*G.b.length|0][1]:0,s=Math.sin(view.yaw),c=Math.cos(view.yaw),u=(R()-.5)*30*Math.min(1,cam.aspect),v=3+R()*13;
+      rockets.push({tx:c*u-s*v,tz:-s*u-c*v,ty:9.5+R()*12,t:0,c:LIN[R()<.75?b:R()*6|0]})}
 function step(dt){
-  time+=dt;const goal=finT>=0?(finT<1.5?1.7:1.1):.32+.68*Math.min(1,landed.size/need());
+  time+=dt;const goal=finT>=0?(finT<1.5?1.7:1.1):.32+.68*(1-Math.exp(-landed.size/5));
   heat=lerp(heat,goal,ease(1.6,dt));punch*=Math.exp(-dt*1.7);flash=flash.map(f=>f*Math.exp(-dt*3.2));if(R()<dt*5)crackle();
   for(const p of locals){p.moved=0;
     if(p===me()&&!busy()){let ix=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+stick.x,iy=(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0)+stick.y;const m=Math.hypot(ix,iy);
       if(m>.12){if(m>1){ix/=m;iy/=m}p.go=null;p.toss=false;if(!$('help').hidden&&(help+=dt)>3)$('help').hidden=true;const s=Math.sin(view.yaw),c=Math.cos(view.yaw),k=Math.min(1,m);walk(p,(-s*iy+c*ix)/k,(-c*iy-s*ix)/k,(keys.ShiftLeft||keys.ShiftRight?5.6:3.5)*k,dt);if(!view.drag)view.yaw-=ix*dt*.8}}
     if(p.go){p.tt+=dt;const dx=p.go[0]-p.x,dz=p.go[1]-p.z,d=Math.hypot(dx,dz);if(d<.12||p.tt>7)p.go=null;else walk(p,dx/d,dz/d,Math.min(3.8,d/dt),dt)}
-    if(p.toss&&!p.go){const f=Math.atan2(-p.x,-p.z);p.a+=turn(p.a,f)*ease(12,dt);if(Math.abs(turn(p.a,f))<.15){p.toss=false;p.s=3;if(p.pub)words={i:p.i,t:p.draft};toss(p.i,p.c,p.draft,p.pub);G.b=[...G.b,[p.i,p.c]];p.draft='';
-      const n=locals.findIndex(q=>!burned(q.i));if(n>=0&&n!==act)p.next=1.6;send();refresh()}}
-    if(p.next>0&&(p.next-=dt)<=0){const n=locals.findIndex(q=>!burned(q.i));if(n>=0&&p===me()){act=n;refresh()}}
+    if(p.toss&&!p.go){const f=Math.atan2(-p.x,-p.z);p.a+=turn(p.a,f)*ease(12,dt);if(Math.abs(turn(p.a,f))<.15){p.toss=false;p.s=0;let k=0;while(G.b.some(b=>b[0]===p.i+k))k++;const id=p.i+k;toss(id,p.c);G.b=[...G.b,[id,p.c,p.n,p.pub?p.draft:'']];p.draft='';p.pub=true;
+      const n=locals.findIndex(q=>!mine(q.i));if(n>=0&&n!==act)p.next=1.6;sendG();refresh()}}
+    if(p.next>0&&(p.next-=dt)<=0){const n=locals.findIndex(q=>!mine(q.i));if(n>=0&&p===me()){act=n;refresh()}}
   }
   for(const p of remotes.values()){const x=p.x,z=p.z,k=ease(9,dt);p.x+=(p.tx-x)*k;p.z+=(p.tz-z)*k;p.a+=turn(p.a,p.ta)*ease(10,dt);tread(p,Math.hypot(p.x-x,p.z-z),dt)}
   for(const p of people()){p.sp=lerp(p.sp,p.moved||0,ease(12,dt));if(finT>1.5&&!p.y&&!calm&&R()<dt*1.1)p.vy=3.6;p.y+=p.vy*dt;p.vy-=13*dt;if(p.y<=0){p.y=0;p.vy=0}}
-  for(const f of flights){f.t+=dt/.95;const t=Math.min(1,f.t);f.m.position.set(f.x*(1-t),lerp(f.y,1,t)+Math.sin(t*Math.PI)*.75,f.z*(1-t));f.m.rotation.set(t*9,t*6,0);if(f.t>=1){scene.remove(f.m);land(f.i,f.c,f.txt,f.pub)}}flights=flights.filter(f=>f.t<1);
+  for(const f of flights){f.t+=dt/.95;const t=Math.min(1,f.t);f.m.position.set(f.x*(1-t),lerp(f.y,1,t)+Math.sin(t*Math.PI)*.75,f.z*(1-t));f.m.rotation.set(t*9,t*6,0);if(f.t>=1){scene.remove(f.m);land(f.i,f.c)}}flights=flights.filter(f=>f.t<1);
   fuel+=dt*(170+heat*260)*(calm?.6:1);while(fuel>1){fuel--;const tall=R()**1.6;flame(0,.2+R()*.5,(1.15+heat*.35)*(1-tall*.45),(1.5+heat*2.9+punch*2.6)*(.65+tall*.75),.62+heat*.38)}
   const up=finT>=0&&finT<2.4?1.6:0;fuel2+=dt*up*170;while(fuel2>1){fuel2--;flame(0,2.5,.6,6+R()*5,1)}   // the last letter: a pillar of fire
   if(R()<dt*(9+heat*34))spark((R()-.5)*1.6,1.4,(R()-.5)*1.6,(R()-.5)*1.8,2+R()*3,(R()-.5)*1.8,hot(.7+R()*.3),1.6+R()*2.4,{s:.07,w:R()*6});
   if(R()<dt*(3+heat*14))spark((R()-.5)*.8,TOP,(R()-.5)*.8,(R()-.5)*.7,1+R()*2,(R()-.5)*.7,hot(.75),2+R()*2.5,{s:.08,w:R()*6});
   for(const q of P){if(q.at>0){q.at-=dt;continue}q.t+=dt;q.vy-=q.g*dt*2.2;if(q.dr<1){const k=Math.pow(q.dr,dt);q.vx*=k;q.vy*=k;q.vz*=k}const w=q.w?Math.sin(time*3+q.w)*(q.fire?.75:.6):0;q.x+=(q.vx+w)*dt;q.y=q.ring?ground(q.x,q.z)+.16:q.y+q.vy*dt;q.z+=(q.vz+(q.w?Math.cos(time*2.6+q.w)*.35:0))*dt}P=P.filter(q=>q.t<q.life&&q.y>-.2);
-  if(verses[0]){verses[0].t+=dt;if(verses[0].t>11)verses.shift()}
   if(finT>=0){finT+=dt;if(finT>2.6&&!sign.length)writeYear();
-    if(finT>nextRocket){nextRocket=finT+(finT<16?.18+R()*.42:finT<60?.5+R()*.9:1.6+R()*2.4)*(calm?3:1);const b=G.b.length?G.b[R()*G.b.length|0][1]:0,s=Math.sin(view.yaw),c=Math.cos(view.yaw),u=(R()-.5)*30*Math.min(1,cam.aspect),v=3+R()*13;
-      rockets.push({tx:c*u-s*v,tz:-s*u-c*v,ty:9.5+R()*12,t:0,c:LIN[R()<.75?b:R()*6|0]})}}
+    if(finT>nextRocket){nextRocket=finT+(finT<16?.18+R()*.42:finT<60?.5+R()*.9:1.6+R()*2.4)*(calm?3:1);launch()}}
+  if(finT<0&&over()&&settled&&!$('join').open)startFinale();
   for(const r of rockets){r.t+=dt/.85;const e=1-(1-r.t)**2;spark(r.tx*e,lerp(TOP,r.ty,e),r.tz*e,0,-.5,0,hot(.95),.5,{s:.2});if(r.t>=1)boom(r.tx,r.ty,r.tz,r.c,R()*3|0)}rockets=rockets.filter(r=>r.t<1);
-  if(settled&&!G.d&&landed.size&&landed.size>=need()&&!flights.length){G.d=1;send();startFinale()}
 }
 
 /* ---------- picture ---------- */
@@ -382,7 +392,7 @@ function openSide(p){let best=p.a,far=0;for(const o of[.5,-.5,.9,-.9,0,1.5,-1.5,
 function shoot(dt){
   const p=me(),roomy=W>=900,joining=$('join').open,writing=$('letter').open,k=ease(joining?4:7,dt);let yaw=view.yaw,pitch=view.pitch,dist=view.dist*(W<H?1.18:1),lift=.25,tx,ty,tz,ox=0,oy=0;
   if(joining&&prev){tx=prev.x;ty=ground(prev.x,prev.z)+.95;tz=prev.z;yaw=Math.atan2(prev.x,prev.z)+.12;pitch=.08;dist=roomy?3.6:4.4;lift=0;if(roomy)ox=-.17;else oy=.29}
-  else if(p){tx=p.x;ty=ground(p.x,p.z)+1.25+p.y*.3;tz=p.z;if(writing){dist=3.4;pitch=.16;yaw=p.side??p.a;if(roomy)ox=.17;else oy=.25}
+  else if(p){tx=p.x;ty=ground(p.x,p.z)+1.25+p.y*.3;tz=p.z;lift=1.15;if(writing){lift=.25;dist=3.4;pitch=.16;yaw=p.side??p.a;if(roomy)ox=.17;else oy=.25}
     if(finT>1&&!view.held){const f=Math.atan2(p.x,p.z);view.yaw+=turn(view.yaw,f)*ease(1.4,dt);view.pitch=lerp(view.pitch,.04,ease(1.4,dt));if(!writing){dist=9*(W<H?1.2:1);lift=3.1}}}
   else{tx=0;ty=2.4;tz=0;yaw=time*.06;pitch=.2;dist=12;view.yaw=yaw}
   if(!p&&!joining)focus.set(tx,ty,tz);else focus.lerp(tmp.set(tx,ty,tz),ease(joining?5:10,dt));
@@ -409,8 +419,12 @@ function draw(dt){
     else if(q.ball){const g=l*l*.22;put(q.x,q.y,q.z,q.c[0]*g,q.c[1]*g,q.c[2]*g,q.s*(1.3-l*.6))}
     else{const g=q.fw?Math.min(1.5,l*2.2)*(l<.35?.6+R()*.8:1)*.8:Math.min(1,l*1.8)*1.3;put(q.x,q.y,q.z,q.c[0]*g,q.c[1]*g,q.c[2]*g,q.s)}}
   if(sign.length){const s=Math.sin(view.yaw),c=Math.cos(view.yaw),z=Math.min(.5,cam.aspect*.58),Y=9.4;for(const q of sign){const a=clamp((finT-2.6-q.d)*1.1,0,1);if(!a)continue;const e=1-(1-a)**3,g=(.62+.16*Math.sin(time*4+q.p))*a,w=.02;put(c*q.u*z*e,lerp(TOP,Y+q.v*z,e),-s*q.u*z*e,lerp(q.c[0],1,w)*g,lerp(q.c[1],1,w)*g,lerp(q.c[2],1,w)*g,z*.8)}
-    const o=finT>4.2&&!verses[0]&&onScreen(0,Y-4.6*z,0);if(o)write('happy new year'.slice(0,Math.max(1,(finT-4.2)*9|0)),o[0],o[1],[255,255,255])}
-  const v=verses[0],vs=v&&onScreen(0,sign.length?TOP+1.1:TOP+.6+v.t*.22,0);if(vs){const L=wrap(v.l,Math.min(34,wc-3)),a=clamp(Math.min(v.t*1.2,(11-v.t)*.8),0,1),lh=H/wr,y0=clamp(vs[1]-(sign.length?0:L.length*lh),150,H-170-L.length*lh);L.forEach((l,i)=>write(l,W/2+(vs[0]-W/2)*.5,y0+i*lh,v.c.map(q=>lerp(q,255,.5)),a))}
+    const o=finT>4.2&&onScreen(0,Y-4.6*z,0);if(o)write('happy new year'.slice(0,Math.max(1,(finT-4.2)*9|0)),o[0],o[1],[255,255,255])}
+  if(show&&!busy()){   // the letter or premonition being read, written across the sky
+    const L=wrap(show.l,Math.min(38,wc-4)),lh=H/wr,t=(performance.now()-show.t)/1000,a=clamp(Math.min(t*1.2,(show.end-Date.now())/700),0,1),w=Math.max([...show.h].length,...L.map(l=>[...l].length))+4;
+    const y0=(W<760?118:96)+lh/2,x0=Math.round(wc/2-w/2);
+    for(let v=0;v<L.length+4;v++)for(let u=0;u<w;u++){const y=wr-1-(Math.floor(y0/H*wr)-1+v),x=x0+u;if(x<0||x>=wc||y<0||y>=wr)continue;const q=(y*wc+x)*4;words2[q]=words2[q+1]=words2[q+2]=0;words2[q+3]=slotOf(' ')+1}
+    let left=calm?1e9:t*45;write(show.h,W/2,y0,show.c,a);L.forEach((l,i)=>{const c=[...l],x=W/2;if(left>0)write(c.map((h,k)=>k<left?h:' ').join(''),x,y0+(i+2)*lh,[255,244,230],a);left-=c.length})}
   wT.needsUpdate=true;
   pg.setDrawRange(0,n);for(const k of['position','c','s'])pg.attributes[k].needsUpdate=true;
   gl.setRenderTarget(rt);gl.render(scene,cam);gl.setRenderTarget(null);gl.render(ps2,pcam);
@@ -432,12 +446,110 @@ function chime(n){if(!ac||quiet)return;[0,2,4].forEach((k,i)=>{const S=[0,2,4,7,
 
 
 /* ---------- playing together ---------- */
-function send(){dirty=false;if(!room)return;room.presence({p:locals.map(p=>({i:p.i,n:p.n,c:p.c,h:p.h,k:p.k,x:+p.x.toFixed(2),z:+p.z.toFixed(2),a:+p.a.toFixed(2),s:p.s,j:p.j})),r:G.r,b:G.b,tg:G.tg,d:G.d,w:words}).catch(()=>{})}
+function send(){dirty=false;if(!room)return;room.presence({p:locals.map(p=>({i:p.i,n:p.n,c:p.c,h:p.h,k:p.k,x:+p.x.toFixed(2),z:+p.z.toFixed(2),a:+p.a.toFixed(2),s:p.s,j:p.j}))}).catch(()=>{})}
+function sendG(){save();if(room)room.presence({b:G.b,rd:G.rd}).catch(()=>{});send()}
 setInterval(()=>{if(dirty)send()},80);
 const okId=i=>typeof i==='string'&&/^[a-z0-9]{8}$/.test(i),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+const tidy=(t,n)=>[...t.replace(/[\p{C}\p{Z}]+/gu,' ').trim()].slice(0,n).join('');
+const okL=z=>Array.isArray(z)&&typeof z[0]==='string'&&/^[a-z0-9]{8}[0-2]$/.test(z[0])&&int(z[1],0,5)&&typeof z[2]==='string'&&typeof z[3]==='string';
+const okR=i=>typeof i==='string'&&/^([a-z0-9]{8}[0-2]|P[a-z0-9]{8})$/.test(i);
+// take in letters and reading marks from someone else, or from this device's own memory
+function merge(b,rd,quietly){let ch=false;
+  if(Array.isArray(b))for(const z of b.slice(0,MAXL))if(okL(z)&&G.b.length<MAXL&&!G.b.some(q=>q[0]===z[0])){G.b=[...G.b,[z[0],z[1],tidy(z[2],14)||'Someone',tidy(z[3],240)]];ch=true;if(quietly){landed.add(z[0]);lights()}else toss(z[0],z[1])}
+  if(rd&&typeof rd==='object')for(const k of Object.keys(rd).slice(0,MAXS))if(/^\d{1,3}$/.test(k)&&+k<=MAXS&&okR(rd[k])&&G.rd[k]!==rd[k]&&(!G.rd[k]||rank(rd[k])<rank(G.rd[k]))){G.rd[k]=rd[k];ch=true}
+  return ch}
+const KEY='fire:'+(window.fireCode||'here');
+function save(){try{localStorage.setItem(KEY,JSON.stringify({G,act,l:locals.map(({i,n,c,h,k,x,z,draft,pub,s})=>({i,n,c,h,k,x,z,draft,pub,s:s===2?2:0}))}))}catch{}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return;merge(d.G.b,d.G.rd,true);
+  locals=d.l.filter(o=>okId(o.i)&&[o.x,o.z].every(Number.isFinite)).slice(0,8).map(o=>Object.assign(mk(o.i,tidy(String(o.n),14)||'Someone',int(o.c,0,5)?o.c:0,int(o.h,0,3)?o.h:0,int(o.k,0,4)?o.k:0,o.x,o.z),{draft:String(o.draft||'').slice(0,240),pub:o.pub!==false,s:o.s===2&&o.draft?2:0}));act=int(d.act,0,locals.length-1)?d.act:0}catch{}}
+
+/* ---------- the last minutes: letters are read in a random order, then everyone gets a premonition ---------- */
+// Time before midnight is cut into slots that are the same for everybody. In each slot every page picks the same next item, so nobody has to lead.
+const SLOT=14, TAIL=14, MAXS=110;
+const hash=t=>{let h=2166136261;for(const c of (window.fireCode||'')+t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
+const rank=i=>hash(i)+(i[0]==='P'?2**32:0);         // letters first, premonitions after
+const everyone=()=>new Set([...people().map(p=>p.i),...G.b.map(b=>b[0].slice(0,8))]);
+const items=()=>[...G.b.map(b=>b[0]),...[...everyone()].map(i=>'P'+i)];
+const nameOf=i=>people().find(p=>p.i===i)?.n||G.b.find(b=>b[0].slice(0,8)===i)?.[2]||'Someone', hueOf=i=>people().find(p=>p.i===i)?.c??G.b.find(b=>b[0].slice(0,8)===i)?.[1]??1;
+const SEEN=[
+ [1,9,'you find a banknote in a coat you had not worn all winter, and spend it on noodles within the hour.'],
+ [1,16,'a stranger on public transport compliments your shoes, and you wear them for the next nine days.'],
+ [1,23,'you cook something with far too much garlic, and three people ask for the recipe.'],
+ [1,30,'you delete 1,412 photos from your phone and keep one blurry one of a dog.'],
+ [2,5,'an old classmate messages you at 9:40 pm to ask if you still have their book. You do.'],
+ [2,11,'you beat someone at a board game so badly that they demand a rematch before the box is closed.'],
+ [2,17,'you book a trip for four days in June while waiting for the kettle to boil.'],
+ [2,22,'you get locked out for 50 minutes, and the neighbour who lets you in becomes a real friend.'],
+ [2,27,'your phone hits 1% exactly as your ticket is scanned. You get in.'],
+ [3,4,'you buy a plant, name it Kevin, and it is still alive at Christmas.'],
+ [3,12,'you sing one whole karaoke song without looking at the screen, and it is an ABBA song.'],
+ [3,19,'a cat follows you for two streets and sits down outside your door.'],
+ [3,25,'you say no to a meeting, and it gets cancelled for everyone.'],
+ [3,31,'you finally fix the drawer that has been stuck since 2024. It takes six minutes.'],
+ [4,6,'someone films you laughing so hard you drop a sandwich. It gets 11,000 views.'],
+ [4,13,'you are offered a job by someone you met in a queue.'],
+ [4,18,'you win a raffle. The prize is a waffle maker, and you use it 31 times this year.'],
+ [4,24,'you wake at 5:12 am by accident, see the sunrise from a roof, and tell everyone about it.'],
+ [5,3,'you cut your own fringe. It works, and nobody can believe it.'],
+ [5,8,'you swim in the sea before anyone else dares to, and lose one sock on the beach.'],
+ [5,15,'you get an apology you stopped waiting for, in a voice note that is four minutes long.'],
+ [5,21,'you find the perfect jacket second-hand, with a 2009 cinema ticket still in the pocket.'],
+ [5,28,'you are the only one who brought an umbrella, and five people walk home under it.'],
+ [6,2,'you score the winning point in a game you only joined to make up the numbers.'],
+ [6,9,'you miss a train by eight seconds and share a table with someone you will know for years.'],
+ [6,14,'you eat the best peach of your life standing over a sink.'],
+ [6,20,'you stay up until 4 am by a lake, and someone plays the same song six times.'],
+ [6,29,'you get a tattoo, or talk a friend out of a very bad one. Either way it involves a frog.'],
+ [7,3,'you jump off something three metres high into water, after eleven minutes of saying you will not.'],
+ [7,10,'you learn to say "one more, please" in a language you did not speak in January.'],
+ [7,17,'a seagull takes your chips. Someone catches the exact moment on camera.'],
+ [7,24,'you dance at a wedding until your shoes come off, and catch something that was not the bouquet.'],
+ [7,31,'you get upgraded to a much better seat because of a seating mistake in row 14.'],
+ [8,6,'you see four shooting stars in one night and use every wish on the same thing.'],
+ [8,12,'you get lost with no signal and find a bakery you will drive two hours to visit again.'],
+ [8,19,'you run into your old teacher in a supermarket, and they remember your worst excuse.'],
+ [8,26,'you finish a book in one day and buy three copies for other people.'],
+ [9,2,'you start a class on a whim and are the best in the room by week five.'],
+ [9,9,'you get paid for something you used to do for free.'],
+ [9,16,'you adopt a habit from a video you watched at 2 am: cold showers. You last 23 days.'],
+ [9,23,'you find a key in a drawer, and it opens something at your grandparents\' house.'],
+ [9,30,'you are quoted in a group chat you are not even in.'],
+ [10,7,'your pasta wins an argument that had been going on since July.'],
+ [10,14,'you sell something you nearly threw away for 85, in cash, to a man named Marco.'],
+ [10,22,'you carve a pumpkin that looks exactly like someone you know, and they agree.'],
+ [10,31,'your costume needs explaining to eleven people. The twelfth gives you first prize.'],
+ [11,6,'you wait 40 minutes for ramen in the rain and call it the best night of the autumn.'],
+ [11,13,'you get a message with only a house key emoji in it. It is very good news.'],
+ [11,20,'you teach a child a card trick, and they fool you with it the same evening.'],
+ [11,27,'you move a sofa up three floors, and it does not fit. You keep the balcony one instead.'],
+ [12,4,'the first snow lands while you are holding a hot chocolate, and you are late because you stopped to look.'],
+ [12,11,'you finish all your presents two weeks early, for the first time ever.'],
+ [12,18,'you open a letter in handwriting you recognise from across the room.'],
+ [12,29,'you open this game again, read this line, and count how much of it came true.']];
+// nobody shares a premonition: read ones keep theirs, everyone after takes the next free one
+function premonition(i){const used=new Set(),ks=Object.keys(G.rd).map(Number).sort((a,b)=>b-a),done=[...new Set(ks.map(k=>G.rd[k]).filter(v=>v[0]==='P').map(v=>v.slice(1)))];
+  for(const q of[...done,...[...everyone()].filter(v=>!done.includes(v)).sort((a,b)=>hash(a)-hash(b)),i]){let k=hash('seer'+q)%SEEN.length,n=0;while(used.has(k)&&n++<SEEN.length)k=(k+1)%SEEN.length;used.add(k);
+    if(q===i){const[m,d,t]=SEEN[k],w=new Date(Date.UTC(+YEAR,m-1,d));return`On ${w.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).replace(',','')}, ${t}`}}}
+let show=null,wasSlot=null;const born=Date.now();
+const slotNow=()=>Math.ceil((left()-TAIL)/SLOT);
+const unread=()=>{const d=new Set(Object.values(G.rd));return items().filter(i=>!d.has(i)).sort((a,b)=>rank(a)-rank(b))};
+const readAt=()=>MID-(TAIL+(items().length+2)*SLOT)*1000;      // two spare slots for people who turn up late
+function ceremony(){
+  const k=slotNow();if(k<1||over()){if(show){show=null;hush()}if(wasSlot!==0&&k<1){wasSlot=0;refresh()}return}
+  // back in the middle of it: first listen to what the others have already read
+  if(k<=MAXS&&settled&&(remotes.size||Date.now()-born>20000||!room)){const u=unread(),begun=Object.keys(G.rd).length>0;
+    if(!G.rd[k]&&u.length&&(begun||k<=u.length+2)&&k!==wasSlot){G.rd[k]=u[0];sendG()}wasSlot=k}
+  const i=G.rd[k];if(!i){if(show){show=null;hush();refresh()}return}
+  if(show?.i===i)return;const end=MID-(TAIL+(k-1)*SLOT)*1000;let h,l,c;
+  if(i[0]==='P'){const q=i.slice(1);h=`${nameOf(q)}, your ${YEAR}`;l=premonition(q);c=hueOf(q)}
+  else{const b=G.b.find(b=>b[0]===i);if(!b)return;h=b[3]?`${b[2]} wrote`:b[2];l=b[3]||'burned a letter and kept the words secret.';c=b[1]}
+  show={i,h,l,c:PAL[c].map(v=>lerp(v,255,.25)),t:performance.now(),end};chime(k);speak(h+(l.startsWith('burned a')?' ':': ')+l);refresh()}
+function hush(){try{speechSynthesis.cancel()}catch{}}
+function speak(t){hush();if(quiet)return;try{const v=speechSynthesis.getVoices().filter(v=>v.localService),u=new SpeechSynthesisUtterance(t),lang=navigator.language.slice(0,2);if(!v.length)return;   // voices on this device only, so letters are never sent to a speech service
+  u.voice=v.find(v=>v.lang.startsWith(lang))||v[0];u.lang=u.voice.lang;u.rate=t.length>190?1.25:1;speechSynthesis.speak(u)}catch{}}
 const met=new Set();
 function hear(peers){                                       // everything here comes from other people's pages: check it all
-  const seen=new Set();let ch=false,first=!settled;
+  const seen=new Set();let ch=false,grew=false,first=!settled;
   for(const e of peers){if(e.sameTab||e.kind!=='viewer')continue;const q=e.presence||{},past=first||!met.has(e.peer);if(Array.isArray(q.p))met.add(e.peer);
     if(Array.isArray(q.p))for(const o of q.p.slice(0,8)){
       if(!o||!okId(o.i)||locals.some(l=>l.i===o.i)||seen.size>=30||typeof o.n!=='string'||!int(o.c,0,5)||!int(o.h,0,3)||!int(o.k,0,4)||![o.x,o.z,o.a].every(Number.isFinite))continue;
@@ -445,18 +557,10 @@ function hear(peers){                                       // everything here c
       if(!p){p=mk(o.i,n,o.c,o.h,o.k,x,z);p.j=o.j;remotes.set(o.i,p);ch=true}
       p.n=n;p.c=o.c;p.h=o.h;p.k=o.k;p.tx=x;p.tz=z;p.ta=o.a%TAU;p.s=int(o.s,0,3)?o.s:0;if(o.j!==p.j){p.j=o.j;if(!p.y)p.vy=4.6}
     }
-    if(int(q.r,1,1e6)&&Array.isArray(q.b)&&q.r>=G.r){
-      if(q.r>G.r){G.r=q.r;G.b=[];G.d=0;clearRound();ch=true}
-      const w=q.w&&okId(q.w.i)&&typeof q.w.t==='string'?q.w:null;
-      for(const z of q.b.slice(0,40))if(Array.isArray(z)&&okId(z[0])&&int(z[1],0,5)&&!burned(z[0])&&G.b.length<40){G.b=[...G.b,[z[0],z[1]]];ch=true;
-        if(past){landed.add(z[0]);lights()}else toss(z[0],z[1],w&&w.i===z[0]?w.t.slice(0,240):'',true)}
-      if(q.d===1&&!G.d){G.d=1;ch=true}
-    }
-    const t=q.tg;if(Array.isArray(t)&&int(t[0],1,30)&&int(t[1],0,1e6)&&(t[1]>G.tg[1]||t[1]===G.tg[1]&&t[0]>G.tg[0])){G.tg=[t[0],t[1]];ch=true}
+    if(merge(q.b,q.rd,past)){ch=grew=true}
   }
   for(const[k,p]of remotes)if(!seen.has(k)){drop(p);remotes.delete(k);ch=true}
-  if(G.d&&finT<0)startFinale();
-  if(ch){send();refresh();if($('join').open)freeColour()}
+  if(ch){if(grew)sendG();refresh();if($('join').open)freeColour()}
 }
 async function connect(){
   const none=setTimeout(()=>settled=true,4000);
@@ -465,48 +569,47 @@ async function connect(){
   const lost=()=>{room=null;online=false;remotes.forEach(drop);remotes.clear();settled=true;refresh()};
   room.onConnection(c=>{online=c;refresh()},()=>{});
   room.onPeers(c=>{hear(c.peers);if(!settled&&!connect.w)connect.w=setTimeout(()=>{settled=true;refresh()},1800)},lost);
-  send();
+  sendG();
 }
 
 /* ---------- controls ---------- */
 const busy=()=>!!document.querySelector('dialog[open]');
 function names(a){return a.length<3?a.join(' and '):a.slice(0,2).join(', ')+` and ${a.length-2} more`}
 function refresh(){
-  const p=me(),n=landed.size,k=need(),wait=people().filter(q=>!burned(q.i)&&q!==p).map(q=>q.n);
-  $('go').textContent=!p?'Join the fire':G.d?'Start another round':p.s===2?(p.toss?'On the way...':'Throw it in the fire'):burned(p.i)?'Burned':'Write a letter';
-  $('go').disabled=!!p&&!G.d&&(burned(p.i)||p.toss);
-  $('add').hidden=!p||locals.length>7||!!G.d;$('swap').hidden=locals.length<2;if(p)$('swap').textContent='Playing: '+p.n;
-  $('circle').textContent=`Circle of ${k}`;
-  const empty=k-new Set([...people().map(q=>q.i),...G.b.map(b=>b[0])]).size;
-  const s=G.d?`Happy new year! ${n} ${n===1?'letter':'letters'} went up with the old one.`:`${n} of ${k} letters burned.`+(p&&!burned(p.i)?(p.s===2?' Yours is ready for the fire.':locals.length>1?` ${p.n}, it's your turn.`:''):wait.length?` Waiting for ${names(wait)}.`:empty>0&&p?` Waiting for ${empty} more to join.`:'');
+  const p=me(),n=landed.size,w=p?mine(p.i):0,shut=slotNow()<1,at=o=>new Date(o).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),back=at(Math.floor(readAt()/3e5)*3e5-3e5);
+  $('go').textContent=!p?'Join the fire':over()?`See my ${YEAR}`:p.s===2?(p.toss?'On the way...':'Throw it in the fire'):w>=PER?'All your letters are in':w?'Write another letter':'Write a letter';
+  $('go').disabled=!!p&&!over()&&(p.toss||shut||w>=PER);
+  if(shut&&!over()&&$('letter').open)$('letter').close();
+  $('add').hidden=!p||locals.length>7||over();$('swap').hidden=locals.length<2;if(p)$('swap').textContent='Playing: '+p.n;
+  const all=`${n} ${n===1?'letter':'letters'}`,reading=show||!over()&&Object.keys(G.rd).length>0&&!shut;
+  const s=over()?`Happy new year! ${all} went up with the old one.`:shut?'Everyone look up.':show?(show.i[0]==='P'?`A premonition for ${nameOf(show.i.slice(1))}.`:'The letters are being read.'):reading?'The letters are being read.':(p&&p.s===2?'Your letter is ready for the fire.':`${all} in the fire.`)+` Be back by ${back}.`;
   if($('status').textContent!==s)$('status').textContent=s;
-  $('cn').textContent=$('jn').textContent=k;$('now').disabled=!n||!!G.d;
   $('net').textContent=online?`You're online. Anyone who opens ${window.fireInvite?'your invite link':'this page'} joins the same fire. ${people().length} here now.`:'Playing on this screen only. Use "Add a friend here" to take turns.';
+  $('when').textContent=`The fireworks go off when the countdown ends: ${at(MID)}, your time. Be back by ${back}. Just before midnight the letters are read out in a random order, and everyone gets a premonition for ${YEAR}.`;save();
 }
-function resize(d){const floor=need()>G.tg[0]?need():1;G.tg=[clamp((d>0?need():G.tg[0])+d,floor,30),G.tg[1]+1];send();refresh()}
-$('jm').onclick=$('cm').onclick=()=>resize(-1);$('jl').onclick=$('cl').onclick=()=>resize(1);
 const picks=(id,name,a,st,tx)=>$(id).innerHTML=a.map((v,i)=>`<label title="${v}"><input type="radio" name="${name}" id="${name}${i}" value="${i}" aria-label="${v}" ${i?'':'checked'}><span style="${st(i)}" data-t="${tx?v:'@@@'}"></span></label>`).join('');
 picks('cols','col',CN,i=>`color:rgb(${PAL[i]})`);picks('hats','hat',HATS,()=>'',1);picks('skins','skin',['Porcelain','Sand','Honey','Chestnut','Deep brown'],i=>`color:${SKIN[i]}`);
 const pickOf=n=>+(document.querySelector(`[name=${n}]:checked`)?.value||0);
 let picked=false;$('cols').onchange=()=>picked=true;
 function freeColour(){if(picked)return;const used=new Set(people().map(p=>p.c)),c=[0,1,2,3,4,5].findIndex(i=>!used.has(i));$('col'+(c<0?R()*6|0:c)).checked=true}
-function openJoin(){const more=locals.length>0;$('jh').textContent=more?'Who else is here?':'Come sit by the fire';$('jp').textContent=more?'They share this screen and take their turn after you.':'Write down what you want to leave in the old year, then burn it. The last letter sets off the sky.';
-  $('nm').value='';$('howmany').hidden=more;picked=false;freeColour();$('hat'+(R()*4|0)).checked=true;$('join').showModal();if(matchMedia('(pointer:fine)').matches)$('nm').focus()}
+function openJoin(){const more=locals.length>0;$('jh').textContent=more?'Who else is here?':'Come sit by the fire';$('jp').textContent=more?'They share this screen and take their turn after you.':'Write down what you want to leave in the old year, then burn it. Come back before midnight, when the letters are read out and the sky goes off.';
+  $('nm').value='';picked=false;freeColour();$('hat'+(R()*4|0)).checked=true;$('join').showModal();if(matchMedia('(pointer:fine)').matches)$('nm').focus()}
 $('jf').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim();if(!n){$('nm').value='';return}
   let x=0,z=0,best=-1;for(let k=0;k<30;k++){const a=R()*TAU,r=4+R()*.9,q=[Math.sin(a)*r,Math.cos(a)*r],d=Math.min(9,...people().map(p=>Math.hypot(p.x-q[0],p.z-q[1])));if(d>best){best=d;[x,z]=q}}   // the emptiest spot
   locals.push(mk(uid(),n,pickOf('col'),pickOf('hat'),pickOf('skin'),x,z));
-  if(locals.length===1)sound(true);if(!me()||burned(me().i)||locals.length===1){act=locals.length-1;view.yaw=Math.atan2(x,z)+(W<H?.3:.55);view.pitch=.26}$('join').close();send();refresh()};
+  if(locals.length===1)sound(true);if(!me()||mine(me().i)||locals.length===1){act=locals.length-1;view.yaw=Math.atan2(x,z)+(W<H?.3:.55);view.pitch=.2}$('join').close();send();refresh()};
 function openLetter(){const p=me();p.s=1;p.go=null;p.side=openSide(p);$('tx').value=p.draft;$('pub').checked=p.pub;count();$('letter').showModal();$('tx').focus();send()}
 const count=()=>$('left').textContent=`${240-$('tx').value.length} characters left`;
 $('tx').oninput=()=>{count();me().draft=$('tx').value};$('pub').onchange=()=>me().pub=$('pub').checked;
 $('later').onclick=()=>$('letter').close();
 $('letter').addEventListener('close',()=>{const p=me();if(p&&p.s===1){p.s=0;send();refresh()}});
-$('lf').onsubmit=e=>{e.preventDefault();const p=me();if(!$('tx').value.trim()){$('tx').value='';return}p.draft=$('tx').value.trim();p.pub=$('pub').checked;p.s=burned(p.i)||G.d?0:2;$('letter').close();send();refresh()};
+$('lf').onsubmit=e=>{e.preventDefault();const p=me();if(!$('tx').value.trim()){$('tx').value='';return}p.draft=$('tx').value.trim();p.pub=$('pub').checked;p.s=mine(p.i)>=PER||slotNow()<1?0:2;$('letter').close();send();refresh()};
 function go(){const p=me();if(!p)return openJoin();
-  if(G.d){G={r:G.r+1,b:[],tg:G.tg,d:0};clearRound();act=0;view.pitch=.26;send();refresh();return}
-  if(burned(p.i)||p.toss)return;if(p.s===2){const r=Math.hypot(p.x,p.z);p.go=r>4.6?[p.x/r*4.2,p.z/r*4.2]:null;p.tt=0;p.toss=true;refresh()}else openLetter()}
-$('go').onclick=go;$('add').onclick=openJoin;$('circle').onclick=()=>{refresh();$('circ').showModal()};$('cx').onclick=()=>$('circ').close();
-$('now').onclick=()=>{if(!landed.size||G.d)return;$('circ').close();G.d=1;send();startFinale()};
+  if(over()){$('sh').textContent=`${p.n}, your ${YEAR}`;$('sp').textContent=premonition(p.i);$('seer').showModal();return}
+  if(mine(p.i)>=PER||p.toss||slotNow()<1)return;if(p.s===2){const r=Math.hypot(p.x,p.z);p.go=r>4.6?[p.x/r*4.2,p.z/r*4.2]:null;p.tt=0;p.toss=true;refresh()}else openLetter()}
+$('menu').onclick=()=>$('menu').setAttribute('aria-expanded',$('tools').classList.toggle('open'));$('go').onclick=go;$('add').onclick=openJoin;$('circle').onclick=()=>{refresh();$('circ').showModal()};$('cx').onclick=()=>$('circ').close();
+$('sx').onclick=()=>$('seer').close();
+setInterval(ceremony,200);setInterval(refresh,5000);addEventListener('pagehide',save);
 $('swap').onclick=()=>{act=(act+1)%locals.length;refresh()};$('snd').onclick=()=>sound(quiet);
 // the standalone site gives every fire its own link
 if(window.fireInvite){$('inv').hidden=$('linkbox').hidden=false;$('link').value=window.fireInvite;$('link').onfocus=()=>$('link').select();
@@ -533,14 +636,8 @@ const nub=$('stick').firstElementChild,st=e=>{const r=$('stick').getBoundingClie
 $('stick').onpointerdown=e=>{try{$('stick').setPointerCapture(e.pointerId)}catch{}st(e);$('stick').on=1};$('stick').onpointermove=e=>{if($('stick').on)st(e)};$('stick').onpointerup=$('stick').onpointercancel=()=>{$('stick').on=0;stick.x=stick.y=0;nub.style.transform=''};
 
 /* ---------- start ---------- */
-const hot0=window.claude?.hot;
-function start(d){
-  if(d&&d.G){G=d.G;locals=d.l.map(o=>{const x=Number.isFinite(o.z)?o.x:o.x*4,z=Number.isFinite(o.z)?o.z:4;return Object.assign(mk(o.i,o.n,o.c,o.h||0,o.k||0,x,z),{draft:o.draft,pub:o.pub,s:o.s===1?0:o.s})});act=d.act||0;G.b.forEach(b=>landed.add(b[0]))}
-  hot0?.snapshot?.(()=>({G,act,l:locals.map(({i,n,c,h,k,x,z,draft,pub,s})=>({i,n,c,h,k,x,z,draft,pub,s}))}));
-  lights();refresh();layout();addEventListener('resize',layout);document.fonts?.load('600 16px "IBM Plex Mono"').then(atlas).catch(()=>{});
-  requestAnimationFrame(frame);if(!locals.length)openJoin();else view.yaw=Math.atan2(me().x,me().z)+.5;if(G.d)startFinale();connect();
-}
-if(hot0?.ready)hot0.ready(start);else start(hot0?.data);
+load();lights();refresh();layout();addEventListener('resize',layout);document.fonts?.load('600 16px "IBM Plex Mono"').then(atlas).catch(()=>{});
+requestAnimationFrame(frame);if(!locals.length)openJoin();else{view.yaw=Math.atan2(me().x,me().z)+.5;addEventListener('pointerdown',()=>{if(!ac)sound(true)},{once:true})}connect();
 }
 }
 </script></body></html>

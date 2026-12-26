@@ -1,13 +1,26 @@
 // Multiplayer for the standalone site. Everyone whose link has the same #fire-code meets in one room.
 // Browsers find each other through public Nostr relays (messages there are encrypted), then talk directly over WebRTC.
 import {joinRoom} from 'trystero'
-const CODE = /^#fire-([a-z0-9]{6,32})$/, abc = 'abcdefghjkmnpqrstuvwxyz23456789'
-let code = location.hash.match(CODE)?.[1]
-if (!code) {
-  code = [...crypto.getRandomValues(new Uint8Array(12))].map(v => abc[v % abc.length]).join('')
-  history.replaceState(null, '', '#fire-' + code)
+// The link also carries the fire's midnight (minutes since 1970, base 36), so friends in other time zones share one countdown.
+const CODE = /^#fire-([a-z0-9]{6,32})(?:-([a-z0-9]{4,7}))?$/, abc = 'abcdefghjkmnpqrstuvwxyz23456789', DAY = 864e5
+const midnight = m => { const t = parseInt(m?.[2], 36) * 6e4; return Math.abs(t - Date.now()) < 800 * DAY ? t : 0 }
+let hit = location.hash.match(CODE)
+if (!hit) {
+  // the plain address goes back to the last fire on this device while it still matters, else lights a new one
+  let last = null
+  try { last = localStorage.getItem('fire-last')?.match(CODE) } catch {}
+  if (last && midnight(last) > Date.now() - 2 * DAY) hit = last
+  else {
+    const id = [...crypto.getRandomValues(new Uint8Array(12))].map(v => abc[v % abc.length]).join('')
+    hit = `#fire-${id}-${(new Date(new Date().getFullYear() + 1, 0, 1) / 6e4).toString(36)}`.match(CODE)
+  }
+  history.replaceState(null, '', hit[0])
 }
-addEventListener('hashchange', () => { if (location.hash.match(CODE)?.[1] !== code) location.reload() })
+const here = hit[0], code = hit[1]
+try { localStorage.setItem('fire-last', here) } catch {}
+addEventListener('hashchange', () => { if (location.hash !== here) location.reload() })
+window.fireCode = code
+window.fireMidnight = midnight(hit)
 window.fireInvite = location.href
 
 const open = () => {
@@ -24,15 +37,15 @@ const open = () => {
       heard.forEach(f => f({peers}))
     })
   }
-  const send = target => say.send(mine, target && {target}).catch(() => {})
-  room.onPeerJoin(({peerId}) => { others.set(peerId, {}); send(peerId); tell() })
+  const send = (what, target) => say.send(what, target && {target}).catch(() => {})
+  room.onPeerJoin(({peerId}) => { others.set(peerId, {}); send(mine, peerId); tell() })
   room.onPeerLeave(({peerId}) => { others.delete(peerId); tell() })
   say.onMessage((data, {peerId}) => {
-    if (!data || typeof data !== 'object' || Array.isArray(data) || JSON.stringify(data).length > 12000) return
-    others.set(peerId, data); tell()
+    if (!data || typeof data !== 'object' || Array.isArray(data) || JSON.stringify(data).length > 90000) return
+    others.set(peerId, {...others.get(peerId), ...data}); tell()
   })
   return {
-    presence: async patch => { mine = {...mine, ...patch}; if (others.size) await send() },
+    presence: async patch => { mine = {...mine, ...patch}; if (others.size) await send(patch) },
     onPeers: f => { heard.add(f); tell() },
     onConnection: f => { const on = () => f(navigator.onLine); on(); addEventListener('online', on); addEventListener('offline', on) },
   }
