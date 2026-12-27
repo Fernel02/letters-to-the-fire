@@ -51,21 +51,28 @@ export function carry({code, sid, mine, direct, changed, urls = RELAYS}) {
     try { o = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: un64(whole.slice(0, 16))}, key, un64(whole.slice(16))))) } catch { return }
     if (o?.f !== m[1] || o.n !== +m[2] || !o.d || typeof o.d !== 'object' || Array.isArray(o.d)) return
     let q = far.get(o.f)
-    if (!q) { if (far.size >= 30) return; far.set(o.f, q = {data: {}, n: 0}); if (o.t === 'say') hello() }   // missed how they started: ask
+    if (!q) { if (far.size >= 30) return; far.set(o.f, q = {data: {}, n: 0}); if (o.t === 'say') hello()   // missed how they started: ask
+      else if (o.t === 'here') setTimeout(() => post('here', mine()), 100) }   // they answered a hello that may be out of date by now, say if we joined since
     q.at = Date.now()
     const d = {...o.d}; if (o.n < q.n) delete d.p; else if (d.p) q.n = o.n     // an old position may arrive late
     q.data = {...q.data, ...d}
     if (o.t === 'hi') setTimeout(() => post('here', mine()), Math.random() * 300)
     changed()
   }
-  const hello = () => { clearTimeout(hiT); hiT = setTimeout(() => post('hi', mine()), 250) }
+  // a first hello can get lost while everything is still connecting: repeat it a few times until someone answers
+  const hello = (again = 4) => { clearTimeout(hiT); const asked = Date.now(); hiT = setTimeout(function ask() {
+    post('hi', mine())
+    if (again-- > 0) hiT = setTimeout(() => { if (![...far.values()].some(q => q.at > asked)) ask() }, 1500)
+  }, 250) }
 
   function dial(url, wait = 2000) {
     const old = socks.get(url); if (old) { old.onclose = old.onmessage = old.onopen = null; try { old.close() } catch {} }
     let w; try { w = new WebSocket(url) } catch { return }
     socks.set(url, w); w.heard = Date.now()
-    w.onopen = () => { wait = 2000; w.heard = Date.now(); w.send(JSON.stringify(['REQ', 'fire', {kinds: [kind], '#x': [topic], since: Math.max(0, subscribeSince() - 600)}])); hello() }
-    w.onmessage = e => { w.heard = Date.now(); let j; try { j = JSON.parse(e.data) } catch { return } if (j?.[0] === 'EVENT') take(j[2]?.content) }
+    // some relays first replay what was said minutes ago, by people who may have left; only what follows is happening now
+    const live = () => { if (!w.live && w.readyState === 1) { w.live = true; hello() } }
+    w.onopen = () => { wait = 2000; w.heard = Date.now(); w.send(JSON.stringify(['REQ', 'fire', {kinds: [kind], '#x': [topic], since: Math.max(0, subscribeSince() - 600)}])); setTimeout(live, 4000) }
+    w.onmessage = e => { w.heard = Date.now(); let j; try { j = JSON.parse(e.data) } catch { return } if (j?.[0] === 'EOSE') live(); else if (j?.[0] === 'EVENT' && w.live) take(j[2]?.content) }
     w.onclose = () => setTimeout(() => { if (socks.get(url) === w) dial(url, Math.min(wait * 2, 60000)) }, wait)
   }
   const redial = () => { for (const u of urls) dial(u) }

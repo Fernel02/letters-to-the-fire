@@ -5,7 +5,7 @@ import {joinRoom, getRelaySockets} from 'trystero'
 import {carry} from './carry.js'
 import {store} from './store.js'
 // The address of the Firebase Realtime Database that remembers fires. Not a secret: the rules and the encryption protect it. Empty = no database.
-const STORE = ''
+const STORE = 'https://letters-to-the-fire-default-rtdb.firebaseio.com'
 // The link also carries the fire's midnight (minutes since 1970, base 36), so friends in other time zones share one countdown.
 const CODE = /^#fire-([a-z0-9]{6,32})(?:-([a-z0-9]{4,7}))?$/, abc = 'abcdefghjkmnpqrstuvwxyz23456789', DAY = 864e5
 const midnight = m => { const t = parseInt(m?.[2], 36) * 6e4; return Math.abs(t - Date.now()) < 800 * DAY ? t : 0 }
