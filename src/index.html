@@ -78,6 +78,7 @@ input[type=text]{border:0;border-radius:0;background:#0b2026}
 #letter .opt{position:relative}#letter .opt input{position:absolute;opacity:0;width:36px;height:30px}#letter .opt span::before{content:"[ ] "}#letter .opt input:checked+span::before{content:"[x] "}#letter .opt input:focus-visible+span{outline:2px solid #fff}
 #stick{border:0;border-radius:0;background:none}#stick::before{content:"  ^  \A\A<   >\A\A  v  ";white-space:pre;position:absolute;inset:0;font-size:22px;line-height:23px;text-align:center;color:#e6f4ef}#stick i{background:none;border-radius:0;display:grid;place-items:center;font:600 30px/1 "IBM Plex Mono",monospace;color:var(--fire)}#stick i::before{content:"@"}
 #letter fieldset{margin:8px 0}#letter .opt{margin:6px 0}#letter .opt input[type=radio]+span::before{content:"( ) "}#letter .opt input[type=radio]:checked+span::before{content:"(x) "}#letter textarea{height:min(170px,22vh)}#letter #mem{margin:8px 0}
+#wl{list-style:none;margin:0;padding:0}#wl li{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:space-between;padding:6px 0}#wl b{font-weight:600;overflow-wrap:anywhere}#wl span{color:var(--dim)}
 #jl details{margin:0 0 6px;background:#0b2026;padding:8px 10px}#jl summary{cursor:pointer;min-height:28px;overflow-wrap:anywhere}#jl small{color:var(--dim);display:block}#jl p{color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}#jl textarea{display:block;width:100%;min-height:64px;border:0;background:var(--bg);color:var(--ink);padding:6px 8px;resize:vertical}#jl .opt{display:flex;gap:10px;align-items:center;margin:8px 0;cursor:pointer}#jl .opt input{width:20px;height:20px;accent-color:var(--fire)}#jl .due summary{color:var(--fire)}#nt{font-size:18px;color:var(--ink);min-height:3em;margin:12px 0;overflow-wrap:anywhere}
 body.show :is(#tools,#menu,#help,h1){visibility:hidden}
 #join fieldset{margin:8px 0}#join .pick label{height:36px}
@@ -90,7 +91,7 @@ body.show :is(#tools,#menu,#help,h1){visibility:hidden}
 <canvas id="cv" role="img" aria-label="3D snowy forest clearing with a bonfire, drawn in ASCII characters"></canvas>
 <header><h1>Letters to the fire</h1><p id="count" role="timer"><span id="cwhat"></span> <b id="cnum"></b></p><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share><button id="menu" aria-expanded="false" aria-controls="tools">Menu</button></header>
 <nav id="tools" aria-label="Game">
- <button id="swap" hidden></button><button id="inv" hidden>Copy invite link</button><button id="circle">About this fire</button><button id="jo">My journal</button><button id="no">Kind notes</button><button id="add" hidden>Add a friend here</button>
+ <button id="swap" hidden></button><button id="inv" hidden>Copy invite link</button><button id="wh">Who's here</button><button id="circle">About this fire</button><button id="jo">My journal</button><button id="no">Kind notes</button><button id="add" hidden>Add a friend here</button>
  <button id="snd" aria-pressed="false">Sound off</button>
 </nav>
 <footer id="bar">
@@ -133,6 +134,10 @@ body.show :is(#tools,#menu,#help,h1){visibility:hidden}
  <div class="row" style="margin-top:14px"><button id="cx" class="main">Done</button></div>
 </dialog>
 
+<dialog id="who" aria-labelledby="whh"><h2 id="whh">Who's at this fire</h2>
+ <p id="whp"></p><ul id="wl"></ul>
+ <div class="row" style="margin-top:14px"><button id="wx" class="main">Close</button></div></dialog>
+
 <dialog id="jr" aria-labelledby="jrh"><h2 id="jrh">My journal</h2>
  <p id="jrp"></p><div id="jl"></div>
  <div class="row" style="margin-top:14px"><button id="jx" class="main">Close</button></div></dialog>
@@ -164,7 +169,8 @@ tick();
 
 /* ---------- shared game state: every page passes on what it knows, so the fire survives anyone leaving ---------- */
 // b: letters [id,colour,name,words] (words are '' when kept secret; an id is the writer's id plus 0-2). rd: which letter or premonition was read in which slot
-let G={b:[],rd:{},m:[]};                                    // m: kind notes [random id, words]; nothing in them says who wrote them
+let G={b:[],rd:{},m:[],v:[]};                               // v: everyone who has joined [player id, name, colour]
+                                    // m: kind notes [random id, words]; nothing in them says who wrote them
 const PER=3, MAXL=60;
 let locals=[], act=0, remotes=new Map(), room=null, online=false, settled=false;
 const me=()=>locals[act], mine=i=>G.b.filter(b=>b[0].slice(0,8)===i).length;
@@ -714,7 +720,7 @@ function chime(n){if(!ac||quiet)return;[0,2,4].forEach((k,i)=>{const S=[0,2,4,7,
 
 /* ---------- playing together ---------- */
 function send(){dirty=false;if(!room)return;room.presence({p:locals.map(p=>({i:p.i,n:p.n,c:p.c,h:p.h,k:p.k,x:+p.x.toFixed(2),z:+p.z.toFixed(2),a:+p.a.toFixed(2),s:p.s,j:p.j,b:p.sit,e:p.e,w:p.bl?1:0,g:p.hg}))}).catch(()=>{})}
-function sendG(){save();if(room)room.presence({b:G.b,rd:G.rd,m:G.m}).catch(()=>{});send()}
+function sendG(){save();if(room)room.presence({b:G.b,rd:G.rd,m:G.m,v:G.v}).catch(()=>{});send()}
 setInterval(()=>{if(dirty)send()},80);
 const okId=i=>typeof i==='string'&&/^[a-z0-9]{8}$/.test(i),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 const tidy=(t,n)=>[...t.replace(/[\p{C}\p{Z}]+/gu,' ').trim()].slice(0,n).join('');
@@ -722,15 +728,18 @@ const okL=z=>Array.isArray(z)&&typeof z[0]==='string'&&/^[a-z0-9]{8}[0-2]$/.test
 const okR=i=>typeof i==='string'&&/^([a-z0-9]{8}[0-2]|P[a-z0-9]{8})$/.test(i);
 // take in letters and reading marks from someone else, or from this device's own memory
 const okN=z=>Array.isArray(z)&&typeof z[0]==='string'&&/^[a-z0-9]{8}$/.test(z[0])&&typeof z[1]==='string',MAXN=40;
-function merge(b,rd,quietly,m){let ch=false;
+const MAXV=80;
+function enrol(i,n,c){if(G.v.length>=MAXV||G.v.some(q=>q[0]===i))return false;G.v=[...G.v,[i,n,c]];return true}
+function merge(b,rd,quietly,m,v){let ch=false;
+  if(Array.isArray(v))for(const z of v.slice(0,MAXV))if(Array.isArray(z)&&okId(z[0])&&typeof z[1]==='string'&&int(z[2],0,5)&&enrol(z[0],tidy(z[1],14)||'Someone',z[2]))ch=true;
   if(Array.isArray(m))for(const z of m.slice(0,MAXN))if(okN(z)&&G.m.length<MAXN&&!G.m.some(q=>q[0]===z[0])){const t=tidy(z[1],90);if(t){G.m=[...G.m,[z[0],t]];ch=true;tags()}}
   if(Array.isArray(b))for(const z of b.slice(0,MAXL))if(okL(z)&&G.b.length<MAXL&&!G.b.some(q=>q[0]===z[0])){G.b=[...G.b,[z[0],z[1],tidy(z[2],14)||'Someone',tidy(z[3],240)]];ch=true;if(quietly){landed.add(z[0]);lights()}else toss(z[0],z[1])}
   if(rd&&typeof rd==='object')for(const k of Object.keys(rd).slice(0,MAXS))if(/^\d{1,3}$/.test(k)&&+k<=MAXS&&okR(rd[k])&&G.rd[k]!==rd[k]&&(!G.rd[k]||rank(rd[k])<rank(G.rd[k]))){G.rd[k]=rd[k];ch=true}
   return ch}
 const KEY='fire:'+(window.fireCode||'here');
 function save(){try{localStorage.setItem(KEY,JSON.stringify({G,act,nk:noted,l:locals.map(({i,n,c,h,k,x,z,draft,pub,sit,s,mem})=>({i,n,c,h,k,x,z,draft,pub,sit,mem,s:s===2?2:0}))}))}catch{}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return;merge(d.G.b,d.G.rd,true,d.G.m);noted=int(d.nk,0,99)?d.nk:0;
-  locals=d.l.filter(o=>okId(o.i)&&[o.x,o.z].every(Number.isFinite)).slice(0,8).map(o=>Object.assign(mk(o.i,tidy(String(o.n),14)||'Someone',int(o.c,0,5)?o.c:0,int(o.h,0,3)?o.h:0,int(o.k,0,4)?o.k:0,o.x,o.z),{draft:String(o.draft||'').slice(0,240),pub:o.pub!==false,mem:o.mem&&typeof o.mem==='object'?{on:!!o.mem.on,t:String(o.mem.t||'').slice(0,60),y:o.mem.y!==false}:null,sit:int(o.sit,0,SEATS.length)?o.sit:0,s:o.s===2&&o.draft?2:0}));act=int(d.act,0,locals.length-1)?d.act:0}catch{}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return;merge(d.G.b,d.G.rd,true,d.G.m,d.G.v);noted=int(d.nk,0,99)?d.nk:0;
+  locals=d.l.filter(o=>okId(o.i)&&[o.x,o.z].every(Number.isFinite)).slice(0,8).map(o=>Object.assign(mk(o.i,tidy(String(o.n),14)||'Someone',int(o.c,0,5)?o.c:0,int(o.h,0,3)?o.h:0,int(o.k,0,4)?o.k:0,o.x,o.z),{draft:String(o.draft||'').slice(0,240),pub:o.pub!==false,mem:o.mem&&typeof o.mem==='object'?{on:!!o.mem.on,t:String(o.mem.t||'').slice(0,60),y:o.mem.y!==false}:null,sit:int(o.sit,0,SEATS.length)?o.sit:0,s:o.s===2&&o.draft?2:0}));act=int(d.act,0,locals.length-1)?d.act:0;for(const p of locals)enrol(p.i,p.n,p.c);for(const b of G.b)enrol(b[0].slice(0,8),b[2],b[1])}catch{}}
 
 /* ---------- the last minutes: letters are read in a random order, then everyone gets a premonition ---------- */
 // Time before midnight is cut into slots that are the same for everybody. In each slot every page picks the same next item, so nobody has to lead.
@@ -824,10 +833,10 @@ function hear(peers){                                       // everything here c
     if(Array.isArray(q.p))for(const o of q.p.slice(0,8)){
       if(!o||!okId(o.i)||locals.some(l=>l.i===o.i)||seen.size>=30||typeof o.n!=='string'||!int(o.c,0,5)||!int(o.h,0,3)||!int(o.k,0,4)||![o.x,o.z,o.a].every(Number.isFinite))continue;
       seen.add(o.i);const n=[...o.n.replace(/[\p{C}\p{Z}]+/gu,' ').trim()].slice(0,14).join('')||'Someone',x=clamp(o.x,-EDGE,EDGE),z=clamp(o.z,-EDGE,EDGE);let p=remotes.get(o.i);
-      if(!p){p=mk(o.i,n,o.c,o.h,o.k,x,z);p.j=o.j;p.e=o.e;remotes.set(o.i,p);ch=true}
+      if(!p){p=mk(o.i,n,o.c,o.h,o.k,x,z);p.j=o.j;p.e=o.e;remotes.set(o.i,p);ch=true;if(enrol(o.i,n,o.c))grew=true}
       p.n=n;p.c=o.c;p.h=o.h;p.k=o.k;p.tx=x;p.tz=z;p.ta=o.a%TAU;p.s=int(o.s,0,3)?o.s:0;p.sit=int(o.b,0,SEATS.length)?o.b:0;if(int(o.e,0,999)&&o.e!==p.e){p.e=o.e;happy(p)}p.bl=o.w===1&&p.sit>0;if(Array.isArray(o.g)&&int(o.g[0],0,999)&&okId(o.g[1])&&o.g[0]!==(p.hg?.[0]??0)){const was=p.hg||p.old;p.hg=o.g;if(was)hugged(p,o.g[1])}p.old=1;if(o.j!==p.j){p.j=o.j;if(!p.y&&!p.sit)p.vy=4.6}
     }
-    if(merge(q.b,q.rd,past,q.m)){ch=grew=true}
+    if(merge(q.b,q.rd,past,q.m,q.v)){ch=grew=true}
   }
   for(const[k,p]of remotes)if(!seen.has(k)){drop(p);remotes.delete(k);ch=true}
   if(ch){if(grew)sendG();refresh();if($('join').open)freeColour()}
@@ -845,7 +854,7 @@ async function connect(){
 /* ---------- controls ---------- */
 const busy=()=>!!document.querySelector('dialog[open]');
 function names(a){return a.length<3?a.join(' and '):a.slice(0,2).join(', ')+` and ${a.length-2} more`}
-function refresh(){
+function refresh(){roll();
   const p=me(),n=landed.size,w=p?mine(p.i):0,shut=slotNow()<1,at=o=>new Date(o).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),back=at(Math.floor(readAt()/3e5)*3e5-3e5);
   $('go').textContent=!p?'Join the fire':over()?`See my ${YEAR}`:p.s===2?(p.toss?'On the way...':'Throw it in the fire'):w>=PER?'All your letters are in':w?'Write another letter':'Write a letter';
   $('go').disabled=!!p&&!over()&&(p.toss||shut||w>=PER);
@@ -868,7 +877,7 @@ function openJoin(){const more=locals.length>0;$('jh').textContent=more?'Who els
 $('jf').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim();if(!n){$('nm').value='';return}
   let x=0,z=0,best=-1;for(let k=0;k<30;k++){const a=R()*TAU,r=4+R()*.9,q=[Math.sin(a)*r,Math.cos(a)*r],d=Math.min(9,...people().map(p=>Math.hypot(p.x-q[0],p.z-q[1])));if(d>best){best=d;[x,z]=q}}   // the emptiest spot
   locals.push(mk(uid(),n,pickOf('col'),pickOf('hat'),pickOf('skin'),x,z));
-  if(locals.length===1)sound(true);if(!me()||mine(me().i)||locals.length===1){act=locals.length-1;view.yaw=Math.atan2(x,z)+(W<H?.3:.55);view.pitch=.2}$('join').close();send();refresh()};
+  if(locals.length===1)sound(true);if(!me()||mine(me().i)||locals.length===1){act=locals.length-1;view.yaw=Math.atan2(x,z)+(W<H?.3:.55);view.pitch=.2}$('join').close();{const p=locals.at(-1);enrol(p.i,p.n,p.c)}sendG();refresh()};
 function openLetter(){const p=me();p.s=1;p.go=null;p.want=p.paw=p.gat=0;p.side=openSide(p);$('tx').value=p.draft;$('pub').checked=p.pub;{const m=p.mem||{};$('k1').checked=!!m.on;$('k0').checked=!m.on;$('mem').hidden=!m.on;$('mt').value=m.t||'';$('ma').checked=m.y!==false}count();$('letter').showModal();$('tx').focus();send()}
 const count=()=>$('left').textContent=`${240-$('tx').value.length} characters left`;
 $('tx').oninput=()=>{count();me().draft=$('tx').value};$('pub').onchange=()=>me().pub=$('pub').checked;
@@ -902,6 +911,11 @@ function openJournal(){const a=journal(),el=(t,x,o)=>{const e=document.createEle
     w.append(cal,x);d.append(s,el('p',e.text),l,t,o,w);if(due(e))d.dataset.due=e.id;return d}));
   if(!$('jr').open)$('jr').showModal()}
 $('jo').onclick=openJournal;$('jx').onclick=()=>$('jr').close();$('jr').addEventListener('close',()=>{for(const d of $('jl').querySelectorAll('[data-due]')){const b=journal(),e=b.find(e=>e.id===d.dataset.due);if(e){e.seen=Date.now();keep(b)}}shelf()});shelf();
+// ---------- who is here, and who has been
+function roll(){const here=new Set(people().map(p=>p.i)),own=new Set(locals.map(p=>p.i)),all=[...G.v].sort((a,b)=>here.has(b[0])-here.has(a[0]));$('wh').textContent=`Who's here (${here.size})`;if(!$('who').open)return;
+  $('whp').textContent=`${here.size} here now, ${all.length} joined in total. Everyone keeps their own ID, even after they leave.`;
+  $('wl').replaceChildren(...all.map(([i,n,c])=>{const l=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span'),k=mine(i);b.textContent=n+(own.has(i)?' (you)':'');b.style.color=`rgb(${PAL[c]})`;t.textContent=`#${i}, ${here.has(i)?'here now':'was here'}, ${k===1?'1 letter':(k||'no')+' letters'}`;l.append(b,t);return l}))}
+$('wh').onclick=()=>{$('who').showModal();roll()};$('wx').onclick=()=>$('who').close();
 // ---------- kind notes
 let noteK=-1;function readNote(){const n=G.m.length;$('nn').hidden=n<2;if(!n){$('nt').textContent='The tree has no notes yet. Yours could be the first.';return}noteK=noteK<0?R()*n|0:(noteK+1)%n;$('nt').textContent=`"${G.m[noteK][1]}"`}
 function openNotes(){readNote();const full=noted>=3||G.m.length>=MAXN;$('nx').disabled=$('nb').disabled=full;$('nx').placeholder=full?(noted>=3?'You have left three notes. Thank you.':'The tree is full of notes.'):'You made it through this year.';if(!$('notes').open)$('notes').showModal()}
