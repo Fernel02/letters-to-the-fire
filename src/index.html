@@ -125,7 +125,7 @@ dialog .end{position:sticky;bottom:-12px;margin:10px -12px -12px!important;paddi
  #stick::before{content:"   ^   \A\A<     >\A\A   v   ";font-size:22px;line-height:27px}
  footer{padding:0 calc(10px + var(--sr)) calc(14px + var(--sb)) calc(156px + var(--sl));gap:6px;justify-items:end}
  footer .row{gap:6px;justify-content:flex-end}footer button{min-height:50px;font-size:15px;padding:0 8px}
- footer:has(:is(#pet,#act,#unf):not([hidden])) #jump{display:none}footer #jump,footer #unf{order:2}footer:has(#tog:not([hidden])) #jump{display:none}footer #go{order:3;font-size:17px;min-height:56px;padding:0 10px}
+ footer:has(:is(#pet,#act,#unf):not([hidden])) #jump{display:none}footer #jump,footer #unf{order:2}footer :is(#pet,#fish,#talk){padding:0 4px;font-size:14px}footer:has(#tog:not([hidden])) #jump{display:none}footer #go{order:3;font-size:17px;min-height:56px;padding:0 10px}
  #status{font-size:14px;line-height:1.35;transition:opacity .6s;max-width:none}#status.rest{opacity:0}
 }
 @media(pointer:coarse) and (orientation:portrait){#status{position:absolute;left:10px;right:10px;bottom:calc(100% + 6px);width:fit-content;margin:0 auto;text-align:center}footer{min-height:calc(150px + var(--sb));align-content:end}}
@@ -140,8 +140,8 @@ dialog .end{position:sticky;bottom:-12px;margin:10px -12px -12px!important;paddi
 </nav>
 <footer id="bar">
  <p id="status" aria-live="polite">Walking up to the clearing...</p>
- <div class="row"><button id="jump">Jump</button><button id="sit" hidden>Sit down</button><button id="pet" hidden>Pet the bear</button><button id="act" hidden></button><button id="tog" hidden>With friends</button><button id="unf" hidden>Unfold and edit</button><button id="go" class="main">Join the fire</button></div>
- <p id="help">WASD or arrows walk, shift runs, space jumps, E sits, F pets, hugs or shares, G plays with friends, drag looks around, scroll zooms, enter writes and burns.</p>
+ <div class="row"><button id="jump">Jump</button><button id="sit" hidden>Sit down</button><button id="pet" hidden>Pet Biscuit</button><button id="fish" hidden>Feed</button><button id="talk" hidden>Talk</button><button id="act" hidden></button><button id="tog" hidden>With friends</button><button id="unf" hidden>Unfold and edit</button><button id="go" class="main">Join the fire</button></div>
+ <p id="help">WASD or arrows walk, shift runs, space jumps, E sits, F pets, hugs or shares, R feeds the bear, T talks to him, G plays with friends, drag looks around, scroll zooms, enter writes and burns.</p>
 </footer>
 <div id="stick" aria-hidden="true"><i></i></div>
 <p id="nogl" hidden>This game needs WebGL to draw its 3D world, and this browser has it turned off. Try another browser or device.</p>
@@ -181,6 +181,10 @@ dialog .end{position:sticky;bottom:-12px;margin:10px -12px -12px!important;paddi
 <dialog id="soc" aria-labelledby="soh"><h2 id="soh">With friends</h2>
  <p id="sow"></p><div id="does" class="acts"></div><p style="margin-top:12px">Say something</p><div id="says" class="acts"></div>
  <div class="row end"><button id="sox" class="main">Close</button></div></dialog>
+
+<dialog id="chat" aria-labelledby="chh"><h2 id="chh">Talk to Biscuit</h2>
+ <p>He answers out loud when your sound is on, and friends nearby hear him too.</p><div id="asks" class="acts"></div>
+ <div class="row end"><button id="chx" class="main">Close</button></div></dialog>
 
 <dialog id="who" aria-labelledby="whh"><h2 id="whh">Who's at this fire</h2>
  <p id="whf" hidden></p><p id="whp"></p><ul id="wl"></ul>
@@ -418,7 +422,7 @@ const BEAR=[-2.4,8.8],bear={love:0,look:0,hearts:[]};
  bear.paws=new THREE.Group();bear.legs=[];g.add(bear.paws);for(const q of[1,-1])for(const w of[-1,.55]){const l=new THREE.Group();l.position.set(q*.42,.5,w);g.add(l);part(l,new THREE.CylinderGeometry(.21,.24,.75,10),shade,0,-.32,0);part(l,BALL,shade,0,-.66,.1,.25,.13,.32);bear.legs.push(l)}
  for(const q of[1,-1]){part(bear.paws,BALL,shade,q*.46,.2,.98,.21,.18,.5);part(bear.paws,BALL,shade,q*.72,.24,-1.1,.27,.25,.5);for(const k of[-1,0,1])part(bear.paws,BALL,ink,q*.46+k*.1,.17,1.47,.03,.04,.04)}
  bear.tail=part(g,BALL,fur,0,.72,-1.68,.16);const s=part(g,new THREE.TorusGeometry(.46,.13,8,16),red,0,.86,.78);s.rotation.x=.35;part(g,BOX,red,.3,.5,1.08,.2,.5,.1);
- const H=bear.head=new THREE.Group();H.position.set(0,1.05,1.05);g.add(H);part(H,BALL,light,0,.05,0,.5,.45,.45,true);part(H,BALL,glowM('#eef6f8',.4,{flatShading:false}),0,-.09,.36,.27,.21,.32);part(H,BALL,ink,0,.03,.66,.14,.1,.08);
+ const H=bear.head=new THREE.Group();H.position.set(0,1.05,1.05);g.add(H);part(H,BALL,light,0,.05,0,.5,.45,.45,true);part(H,BALL,glowM('#eef6f8',.4,{flatShading:false}),0,-.09,.36,.27,.21,.32);part(H,BALL,ink,0,.03,.66,.14,.1,.08);bear.jaw=part(H,BALL,ink,0,-.17,.63,.13,.05,.06);
  for(const q of[1,-1]){part(H,BALL,light,q*.38,.43,-.05,.18,.19,.1);part(H,BALL,glowM('#e87f8f',.5),q*.38,.43,.05,.1,.11,.04)}bear.eyes=[1,-1].map(q=>part(H,BALL,ink,q*.21,.17,.37,.085,.1,.07));
  bear.home=g.rotation.y;const n0=solid.length;solid.push([0,0,1,1.5],[0,0,.95,1.5],[0,0,.6,1.7]);
  bear.place=()=>{const c=Math.cos(g.rotation.y),n=Math.sin(g.rotation.y),x0=g.position.x,z0=g.position.z,at=(x,z)=>[x0+c*x+n*z,z0-n*x+c*z];[[0,-1],[0,.1],[0,1.2]].forEach((q,k)=>{const a=at(...q),o=solid[n0+k];o[0]=a[0];o[1]=a[1];o[4]=ground(...a)});bear.spots=[at(1.05,1.55),at(-1.05,1.55)];bear.at=at(0,1.15)};bear.place();bear.up=0;bear.step=0;bear.nap=0;bear.roll=0}
@@ -440,22 +444,22 @@ const BEAR=[-2.4,8.8],bear={love:0,look:0,hearts:[]};
 // what the bear is up to comes from the clock and from where people are, so it is much the same on every screen:
 // it dozes at its spot, wakes up, and now and then strolls in through the gap to keep someone company. For the reading it lies down by the fire.
 function roam(dt){const b=bear,g=b.g,B=100,c=Date.now()/1000,n=Math.floor(c/B),h=hsh(n%9973,5),ps=people().filter(p=>Math.hypot(p.x,p.z)<7.6).sort((a,b)=>a.i<b.i?-1:1);let to=BEAR,face=b.home;
- b.nap=h<.45&&rise<.05&&b.love<=0&&!people().some(p=>p.petT>0);
+ b.nap=h<.45&&rise<.05&&b.love<=0&&!(b.wake>0)&&!people().some(p=>p.petT>0);
  if(rise>.3||h>.62&&c%B<82){const q=rise>.3?null:ps[Math.floor(hsh(n%9973,8)*ps.length)],r0=q?Math.hypot(q.x,q.z):0,a=q?Math.atan2(q.x,q.z)+(r0<5.6?.5:.48):rise>.3?.12:hsh(n%9973,9)*TAU,rr=q&&r0<5.6?4.5:4.55;to=[Math.sin(a)*rr,Math.cos(a)*rr];face=q?Math.atan2(q.x-to[0],q.z-to[1]):Math.atan2(-to[0],-to[1])}
  const x=g.position.x,z=g.position.z,inR=Math.hypot(x,z)<6.2,wantIn=to!==BEAR,D=Math.hypot(to[0]-x,to[1]-z);let nx=to;
  if(inR!==wantIn||!inR&&wantIn){const door=[-.25,7.1],mat=[0,4.7];nx=wantIn?(Math.hypot(x-door[0],z-door[1])>.45&&z>7.1?door:mat):(Math.abs(Math.atan2(x,z))>.25?null:door)}
  if(inR&&(wantIn?D>.5:nx===null)){const a=Math.atan2(x,z),e=wantIn?Math.atan2(...to):0,d=turn(a,e);nx=Math.abs(d)<.12?(wantIn?to:[0,4.7]):[Math.sin(a+Math.sign(d)*.3)*4.6,Math.cos(a+Math.sign(d)*.3)*4.6]}
- const dx=nx[0]-x,dz=nx[1]-z,d=Math.hypot(dx,dz),busyB=b.love>0||people().some(p=>p.petT>0||p.paw&&Math.hypot(p.x-x,p.z-z)<4),still=b.rest?D<.9:D<.22,ah=Math.atan2(dx,dz),stop=people().some(p=>!p.sit&&Math.hypot(p.x-x-Math.sin(ah)*1.7,p.z-z-Math.cos(ah)*1.7)<.75);
- b.rest=still||busyB;const go=!b.rest&&d>.05&&!stop,K=ease(3,dt);b.up=lerp(b.up,go||!b.rest&&stop?1:0,ease(2.6,dt));
+ const dx=nx[0]-x,dz=nx[1]-z,d=Math.hypot(dx,dz),busyB=b.love>0||b.do!==''&&b.do!==undefined||b.talk?.length>0||people().some(p=>p.petT>0||p.paw&&Math.hypot(p.x-x,p.z-z)<4),still=b.rest?D<.9:D<.22,ah=Math.atan2(dx,dz),stop=people().some(p=>!p.sit&&Math.hypot(p.x-x-Math.sin(ah)*1.7,p.z-z-Math.cos(ah)*1.7)<.75);
+ b.rest=still||busyB;const go=!b.rest&&d>.05&&!stop,K=ease(3,dt);b.up=lerp(b.up,go||!b.rest&&stop||b.do==='dance'?1:0,ease(2.6,dt));b.mm=mime();
  if(go&&b.up>.7){const t=turn(g.rotation.y,ah);g.rotation.y+=clamp(t,-1.8*dt,1.8*dt);if(Math.abs(t)<.9){const v=Math.min(1.05*dt,d);g.position.x+=Math.sin(g.rotation.y)*v;g.position.z+=Math.cos(g.rotation.y)*v;const k=Math.floor(b.step);b.step+=v*1.5;if(Math.floor(b.step)!==k)for(const w of[.3,-.9])print({x:g.position.x+Math.sin(g.rotation.y)*w,z:g.position.z+Math.cos(g.rotation.y)*w,a:g.rotation.y},Math.floor(b.step)%2?3.2:-3.2)}}
  else if(still&&!busyB)g.rotation.y+=clamp(turn(g.rotation.y,face),-.7*dt,.7*dt);
  const mv=go&&b.up>.7?1:0;b.sw=lerp(b.sw||0,mv,K);g.position.y=ground(g.position.x,g.position.z)-.05+b.up*.4+Math.abs(Math.sin(b.step*Math.PI))*.04*b.sw;
  b.legs.forEach((l,k)=>{l.visible=b.up>.08;l.scale.y=.3+.7*b.up;l.rotation.x=Math.sin(b.step*Math.PI+(k===0||k===3?0:Math.PI))*.5*b.sw});b.paws.visible=b.up<.5;
- b.roll=lerp(b.roll,b.love>0&&b.mood===2?1.15:0,ease(3,dt));g.rotation.z=b.roll;g.position.y+=b.roll*.28;b.place()}
+ b.roll=lerp(b.roll,b.love>0&&b.mood===2?1.15:0,ease(3,dt));g.rotation.z=b.roll+b.mm[2];g.position.y+=b.roll*.28+b.mm[3];b.place()}
 function festive(dt){roam(dt);const t=calm?0:time;for(let k=0;k<twinkle.length;k++){const[c,v,o,blink]=twinkle[k],q=Math.sin(t*v+o),w=blink?(q>0?1:.06):.12+.88*(q*.5+.5)**2;treeB.setColorAt(k,tmpC.setRGB(c[0]*1.25*w,c[1]*1.25*w,c[2]*1.25*w))}treeB.instanceColor.needsUpdate=true;
  {const k=1+Math.sin(t*1.3)*.07+Math.sin(t*3.7)*.04;north.scale.set(15*k,30*k,1);north.material.color.setRGB(1.5*k*k,1.4*k*k,1.05*k)}
- const b=bear,near=people().map(p=>[Math.hypot(p.x-b.at[0],p.z-b.at[1]),p]).sort((a,b)=>a[0]-b[0])[0],K=ease(4,dt),on=b.love>0;b.love-=dt;
- b.look=lerp(b.look,near&&near[0]<7&&!(b.nap&&b.rest)?clamp(turn(b.g.rotation.y,Math.atan2(near[1].x-b.at[0],near[1].z-b.at[1])),-.75,.75):0,K);b.head.rotation.y=b.look;b.head.rotation.z=lerp(b.head.rotation.z,on?.28+Math.sin(time*5)*.1:0,K);b.head.rotation.x=lerp(b.head.rotation.x,on?(b.mood===1?-.5:-.22):b.nap&&b.rest?.62:.05+Math.sin(t*.8)*.04,K);b.head.position.y=lerp(b.head.position.y,b.nap&&b.rest&&!on?.62:1.05,ease(2,dt));
+ const b=bear,near=people().map(p=>[Math.hypot(p.x-b.at[0],p.z-b.at[1]),p]).sort((a,b)=>a[0]-b[0])[0],pl=b.pal&&people().includes(b.pal)&&byBear(b.pal)<7?[0,b.pal]:near,K=ease(b.do?14:4,dt),on=b.love>0;b.love-=dt;
+ b.look=lerp(b.look,pl&&pl[0]<7&&!(b.nap&&b.rest)?clamp(turn(b.g.rotation.y,Math.atan2(pl[1].x-b.at[0],pl[1].z-b.at[1])),-.75,.75):0,ease(4,dt));b.head.rotation.y=b.look;b.head.rotation.z=lerp(b.head.rotation.z,(on?.28+Math.sin(time*5)*.1:0)+b.mm[1],K);b.head.rotation.x=lerp(b.head.rotation.x,(on?(b.mood===1?-.5:-.22):b.nap&&b.rest?.62:.05+Math.sin(t*.8)*.04)+b.mm[0],K);b.head.position.y=lerp(b.head.position.y,b.nap&&b.rest&&!on?.62:1.05,ease(2,dt));
  b.body.scale.y=.64+Math.sin(t*1.5)*.018;b.tail.position.x=on?Math.sin(time*14)*.1:0;b.eyes.forEach(e=>e.scale.y=on||b.nap&&b.rest||t%4.3<.13?.022:.1);
  if(on&&(b.beat=(b.beat||0)-dt)<0){b.beat=calm?1.2:.42;b.hearts.push({t:0,x:(R()-.5)*1.4})}b.hearts=b.hearts.filter(h=>(h.t+=dt)<2)}
 // one paper tag on the tree for every kind note
@@ -501,7 +505,7 @@ function pose(p,dt){
   if(p.petT>0){set(0,-1.45+Math.sin(time*8)*.22,-.1);set(1,-.3,-.1)}else if(p.burnT>0){const q=p.burnT<.6?-.7:-1.95;set(0,q,-.16);set(1,q,.16)}else if(p.hugT>0){set(0,-1.35,-.62);set(1,-1.35,.62)}else if(fest&&p.s!==1){set(0,-2.8+Math.sin(time*8)*.25,.35);set(1,-2.8-Math.sin(time*8)*.25,-.35)}
   else if(p.s===2&&p.fold<.93){const q=Math.sin(time*7)*.13;set(0,-1.2+q,-.42);set(1,-1.2-q,.42)}
   else if(p.s===1){set(0,-1.15+Math.sin(time*9)*.07,-.35);set(1,-1.15,.35)}else{set(0,p.s===2?-1.25:p.sit?-.62:near?-1.05:-w*.8*mv+.05,near?.02:.18);set(1,p.sit?-.62:near&&p.s!==2?-1.05:w*.8*mv+.05,near?-.02:-.18)}
-  if(p.gt>0&&!(p.petT>0||p.burnT>0||p.hugT>0)){const g=p.gk;if(g===1)set(0,-2.75,.3+(calm?0:Math.sin(time*11)*.4));else if(g===2)set(0,p.gt>.5?-2.9:-1.1,.1);else if(g===3)set(1,-1.5,0);else if(g===6)set(0,p.fv?-2.35:-2.8,-.12);
+  if(p.gt>0&&!(p.petT>0||p.burnT>0||p.hugT>0)){const g=p.gk;if(g===1)set(0,-2.75,.3+(calm?0:Math.sin(time*11)*.4));else if(g===2)set(0,p.gt>.5?-2.9:-1.1,.1);else if(g===3)set(1,-1.5,0);else if(g===7)set(0,p.gt>.6?-.5:-1.7,0);else if(g===6)set(0,p.fv?-2.35:-2.8,-.12);
     else if(g===5){const b=beat(),u=Math.sin(b);set(0,-1.5-u*1.2,.35);set(1,-1.5+u*1.2,-.35);o.root.position.y+=Math.abs(Math.cos(b))*.13;o.body.rotation.z=u*.16;o.legs[0].rotation.x=Math.max(0,u)*-.7;o.legs[1].rotation.x=Math.max(0,-u)*-.7}}
   else if(p.mugT>0&&!p.hugT)set(1,(time*.13+p.blink*0+p.c*.17)%1<.12?-2.05:-1.3,.12);else if(p.spT>0&&!p.hugT)set(1,-2.2+(calm?0:Math.sin(time*3+p.c)*.3),-.15);
   o.mug.visible=p.mugT>0;o.stick.visible=p.spT>0;o.mug.rotation.x=-o.arms[1].rotation.x;if(p.hitT>0)o.body.rotation.x=-.3*p.hitT/.7;
@@ -593,10 +597,12 @@ let said=[],balls=[];const ballM=mat('#f4fbff',{emissive:col('#cfe4ee'),emissive
 const gap=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z),pal=(p,m=1e9)=>{let b=null;for(const q of people()){const d=gap(p,q);if(q!==p&&d<m){m=d;b=q}}return b};
 const tell=(p,t,c)=>{said=said.filter(q=>q.p!==p);said.push({p,s:t,t:0,c:c||PAL[p.c]})};
 const free=p=>p&&!p.toss&&p.s!==1&&!(Date.now()-(p.didAt||0)<900);          // friends reached through a relay get one update every 0.7 s
-function act2(p,k){if(!free(p)||k>9&&!SAYS[k-10])return;const q=k<10?pal(p,DOES[k][1]||6):null;if(k<5&&!q)return;if(k>4&&k<7&&p.sit)stand(p);p.didAt=Date.now();p.du=[((p.du?.[0]||0)+1)%1000,k,q?.i||''];enact(p);send()}
+function act2(p,k){if(!free(p)||(k>19?!ASKS[k-20]||byBear(p)>5:k>9&&!SAYS[k-10]))return;const q=k<10&&k!==7?pal(p,DOES[k][1]||6):null;if(k<5&&!q)return;if(k===7&&byBear(p)>4.5)return;if(k>4&&k<7&&p.sit)stand(p);p.didAt=Date.now();p.du=[((p.du?.[0]||0)+1)%1000,k,q?.i||''];enact(p);send()}
 function enact(p){const[,k,i]=p.du,q=people().find(q=>q.i===i&&q!==p),d=q?gap(p,q):1e9;
+  if(k>19){answer(p,k-20);return}
   if(k>9){if(SAYS[k-10]){tell(p,SAYS[k-10]);chime(2)}return}
-  p.gk=k;p.gt=[0,2.6,.8,2,2,9,7][k];p.gw=q||null;
+  p.gk=k;p.gt=[0,2.6,.8,2,2,9,7,1][k];p.gw=k===7?bearQ:q||null;if(k!==7)notice(k,p,q);
+  if(k===7&&byBear(p)<9)feed(p);
   if(k===1){tell(p,'hi'+(q?' '+q.n:'')+'!');chime(3)}
   if(k===2&&q&&d<19){const m=mesh(geo.ball,ballM,0,-9,0);m.scale.setScalar(.13);balls.push({p,q,m,t:-.3,l:.45+d*.045})}
   if(k===3&&q&&d<8){for(const o of[p,q]){o.mugT=40;o.spT=0}tell(q,'cocoa from '+p.n,[255,205,150]);chime(1)}
@@ -604,14 +610,61 @@ function enact(p){const[,k,i]=p.du,q=people().find(q=>q.i===i&&q!==p),d=q?gap(p,
   if(k===6){const o=people().filter(o=>o!==p&&o.gk===6&&o.gt>0&&!o.fv&&gap(o,p)<4.5).sort((a,b)=>gap(a,p)-gap(b,p))[0];if(o){p.gt=o.gt=1.1;p.fv=o.fv=1;p.gw=o;o.gw=p;tell(p,'high five!');hiss('highpass',1800,900,.3,.12);chime(6);const y=ground(p.x,p.z)+1.5;for(let n=0;n<26;n++)spark((p.x+o.x)/2,y,(p.z+o.z)/2,(R()-.5)*3,R()*2.4,(R()-.5)*3,n%2?LIN[p.c]:LIN[o.c],.5+R()*.6,{s:.13})}else p.fv=0}}
 const beat=()=>calm?0:Date.now()/1000%1e5*Math.PI*1.9;                        // one shared beat, so everyone dances in step
 function together(dt){for(const p of people()){const g=p.gt>0?p.gk:0;p.gt=Math.max(0,(p.gt||0)-dt);p.hitT=Math.max(0,(p.hitT||0)-dt);p.mugT=Math.max(0,(p.mugT||0)-dt);p.spT=Math.max(0,(p.spT||0)-dt);
-    if(g===5&&p.sp>1.5)p.gt=0;const q=p.gw;if(g&&g<7&&g!==5&&q&&locals.includes(p)&&p.sp<.4&&!p.sit&&!p.go){const f=turn(p.a,Math.atan2(q.x-p.x,q.z-p.z));if(Math.abs(f)>.03){p.a+=f*ease(9,dt);dirty=true}}
+    if(g===5&&p.sp>1.5)p.gt=0;const q=p.gw;if(g&&g<8&&g!==5&&q&&locals.includes(p)&&p.sp<.4&&!p.sit&&!p.go){const f=turn(p.a,Math.atan2(q.x-p.x,q.z-p.z));if(Math.abs(f)>.03){p.a+=f*ease(9,dt);dirty=true}}
     if(p.av&&p.mugT>0&&!calm&&R()<dt*5){p.av.mug.getWorldPosition(tmpV);spark(tmpV.x,tmpV.y+.35,tmpV.z,0,.45,0,[.5,.55,.6],1.1,{s:.16,w:R()*6})}
     if(p.av&&p.spT>0&&!calm){tmpV.set(0,-.86,0);p.av.arms[1].localToWorld(tmpV);for(let n=0;n<3;n++)spark(tmpV.x,tmpV.y,tmpV.z,(R()-.5)*3.4,(R()-.35)*3.2,(R()-.5)*3.4,R()<.6?[1.6,.9,.25]:[1.6,1.4,1],.18+R()*.34,{s:.13,g:1});if(R()<dt*14)spark(tmpV.x,tmpV.y,tmpV.z,0,.1,0,[1.6,1.1,.5],.16,{s:.34})}}
   for(const b of balls){b.t+=dt/b.l;const u=clamp(b.t,0,1),y0=ground(b.p.x,b.p.z)+1.35,y1=ground(b.q.x,b.q.z)+1.05;b.m.visible=b.t>0;b.m.position.set(lerp(b.p.x,b.q.x,u),lerp(y0,y1,u)+Math.sin(u*Math.PI)*b.l*1.1,lerp(b.p.z,b.q.z,u));
-    if(b.t>=1){scene.remove(b.m);b.q.hitT=.7;if(!b.q.y&&!b.q.sit)b.q.vy=2.4;tell(b.q,['poof!','brr!','hey!'][b.p.du[0]%3],[225,242,255]);hiss('lowpass',900,150,.35,.22);for(let n=0;n<30;n++)spark(b.q.x,y1,b.q.z,(R()-.5)*3.4,R()*2.6,(R()-.5)*3.4,[.75,.88,1],.4+R()*.6,{s:.12,g:1.5})}}balls=balls.filter(b=>b.t<1);
+    if(b.t>=1&&b.end){scene.remove(b.m);b.end()}else if(b.t>=1){scene.remove(b.m);b.q.hitT=.7;if(!b.q.y&&!b.q.sit)b.q.vy=2.4;tell(b.q,['poof!','brr!','hey!'][b.p.du[0]%3],[225,242,255]);hiss('lowpass',900,150,.35,.22);if(b.p.du[2])grudge(b.p,b.q);for(let n=0;n<30;n++)spark(b.q.x,y1,b.q.z,(R()-.5)*3.4,R()*2.6,(R()-.5)*3.4,[.75,.88,1],.4+R()*.6,{s:.12,g:1.5})}}balls=balls.filter(b=>b.t<1);
   said=said.filter(q=>(q.t+=dt)<4.2&&people().includes(q.p));if(!busy())for(const q of said){const o=onScreen(q.p.x,ground(q.p.x,q.p.z)+(q.p.h===2?2.15:1.95),q.p.z);if(o){const h=(q.s.length/2+1)/wc*W;write(q.s,clamp(o[0],h,Math.max(h,W-h)),o[1]-H/wr*2,q.c,clamp((4.2-q.t)*2,0,1))}}}
 const tmpV=new THREE.Vector3();
-function hugged(p,i){const q=people().find(q=>q.i===i);if(!q||q===p||Math.hypot(q.x-p.x,q.z-p.z)>4||q.sit||p.sit)return;p.hugT=q.hugT=2.8;p.hw=q;q.hw=p;if(locals.includes(p)){p.go=null;p.want=p.paw=p.gat=0}for(let k=0;k<4;k++)cuddles.push({p,q,t:-k*.45,x:(R()-.5)*.6});chime(4)}
+// Biscuit: sleepy, dignified, ruled by his stomach, and softer than he lets on. What he thinks comes from the clock and from what
+// people do near him, so everyone sees the same bear. He never talks over the letters.
+const PATS=['behind the ears. yes.','you may continue.','I am a fierce bear.','mrrrrr','don\'t tell the others.','fine. five more minutes.'],
+ FISH=['FISH!','is that for me?','best human.','crunch. crunch.'],FULL=['I am full. one more.','I regret nothing.','I am mostly fish now.'],
+ IDLE={nap:['...fish...','five more minutes...','...no, you hibernate...','...snow... good snow...'],
+  walk:['patrol time.','just checking on everyone.','I smell snacks.','left paw. right paw.'],
+  rest:['good fire. good people.','my nose is cold.','I am not fat. I am winter.','anyone got a fish?','I counted the stars. lots.','you can lean on me.','nice scarf. mine is better.'],
+  fest:['oh! OH!','I like the blue ones.','we made it.','again! again!']},
+ pickB=(l,n)=>l[((Math.floor(n)%l.length)+l.length)%l.length],solemn=()=>!over()&&left()<readFor(),bearQ={get x(){return bear.at[0]},get z(){return bear.at[1]}};
+// what you can ask him, and his answers: a few for each, told one line at a time. A line is at most 34 letters, to fit a phone.
+const ASKS=[
+ ['Who are you?',()=>[['I am Biscuit.','I am a polar bear.','I came for the fire.','I stayed for the people.'],['Biscuit. Guardian of this fire.','Also of any fish you may have.'],['Some say I am a legend.','It was me. I say that.']]],
+ ['A story?',()=>[['Once there was a small bear.','He was afraid of the dark.','Then he looked up, and saw','the dark was full of stars.','He was never afraid again.','That bear was me.'],['I once caught a very big fish.','It looked at me. I looked at it.','I let it go.','I still think about that fish.','I hope it is doing well.'],['A girl came here one winter.','She carried a very heavy letter.','She burned it, and cried a bit.','Then she laughed at my scarf.','She walked home much lighter.']]],
+ ['A joke?',()=>[['What do you call a cold bear?','A brrr.','I will be here all night.'],['Why do bears have fur coats?','We look silly in raincoats.'],['How much does a polar bear weigh?','Enough to break the ice.','Hello. I am Biscuit.']]],
+ ['Any advice?',()=>[['Rest is not laziness.','I sleep half the year.','Everyone still likes me.'],['Call the one you keep','meaning to call.','They miss you too.'],['Do the hard thing in the morning.','Then have a snack.'],['You do not have to carry it all.','Put some of it in the fire.']]],
+ ['I feel sad',p=>[['Come here, '+p.n+'.','You can be sad next to me.','I am warm, and in no hurry.'],['That sounds heavy, '+p.n+'.','You do not have to fix it tonight.','Tell someone you trust, too.','Until then, lean on me.'],['Some years are like that.','You are still here, though.','I am very glad you are.']]],
+ ['Midnight?',()=>{const l=Math.max(0,left()),d=Math.floor(l/86400),h=Math.floor(l/3600),m=Math.max(1,Math.ceil(l/60));return over()?[['It already came!','Happy new year.','Did you see the lights?']]:[[d>1?'No. '+d+' more sleeps.':h>1?'No. '+h+' more hours.':'Soon! '+m+(m===1?' minute.':' minutes.'),d>1?'I will use all of them.':'Stay close to the fire.'],['When it comes, look up.','I have seen many.','It is always worth it.']]}],
+ ['My letter?',p=>mine(p.i)?[['I watched it go, '+p.n+'.','The fire keeps every secret.','So do I.'],['It is smoke and stars now.','You did well.']]:[['You have not burned one yet.','Take your time.','The fire is patient. So am I.']]],
+ ['Like me?',p=>[['I do not say this often...','but yes, '+p.n+'.','Tell no one.'],['You smell like snow and kindness.','So yes.'],['Let me think.','Did you bring fish?','I am joking. Yes. Always.']]]];
+function answer(p,k){if(solemn()||!ASKS[k]||byBear(p)>9)return;const l=pickB(ASKS[k][1](p),Math.floor((p.du[0]+hsh(k,p.i.charCodeAt(0)))*1));bear.line=null;bear.wake=20;bear.pal=p;does('nod',1.2);bear.talk=l.map(s=>({s,t:0,d:1.5+s.length*.075}));aloud(l.join(' '))}
+// his voice: low and slow, from a voice on this device, and only for those near him
+function aloud(t){const p=me();if(quiet||!p||byBear(p)>8||solemn())return;try{const v=speechSynthesis.getVoices().filter(v=>v.localService&&v.lang.startsWith('en'));if(!v.length)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/(.)\1{2,}/g,'$1$1'));u.voice=v.find(v=>/daniel|male|george|fred|arthur|rishi/i.test(v.name)&&!/female/i.test(v.name))||v[0];u.lang=u.voice.lang;u.pitch=.25;u.rate=.85;speechSynthesis.speak(u)}catch{}}
+const growl=(t,d=3.6,mute)=>{if(solemn()||bear.talk?.length)return;bear.line={s:t,t:0,d};if(!mute)aloud(t)},does=(k,t)=>{if(solemn())return;bear.do=k;bear.doT=t;bear.wake=14};
+function notice(k,p,q){const d=byBear(p);if(d>9||solemn())return;const n=(p.du?.[0]||0)+(p.hg?.[0]||0);
+  if(k===0){if(d<6)growl(pickB(['group hug?','I saw that. sweet.','room for a bear?'],n))}
+  else if(k===1){does('nod',1.6);growl('hello, '+p.n+'.')}
+  else if(k===3){does('sniff',3);growl(pickB(['is that cocoa?','I also like cocoa.','smells like a good idea.'],n))}
+  else if(k===4){if(d<6){does('sneeze',1.7);growl('ah... ah... CHOO!')}}
+  else if(k===5){does('dance',9);growl(pickB(['oh, this is my song.','watch and learn.','I have moves.'],n))}
+  else if(k===6&&p.fv)growl('paws are better.');
+  else if(k>9&&d<4)does('nod',1.2)}
+const fishG=(()=>{const m=mat('#7fc4e8',{emissive:col('#7fc4e8'),emissiveIntensity:.6});return()=>{const g=new THREE.Group();mesh(geo.ball,m,0,0,0,g).scale.set(.09,.15,.3);const t=mesh(geo.cone,m,0,0,-.34,g);t.rotation.x=Math.PI/2;t.scale.set(.7,.9,1.3);g.position.y=-9;scene.add(g);return g}})();
+function feed(p){const m=fishG();bear.wake=20;does('sniff',1.2);balls.push({p,q:bearQ,m,t:-.4,l:.6,end(){bear.fed=(bear.fed||0)+1;bear.pal=p;bear.love=2.2;bear.mood=1;does('chew',2.4);growl(bear.fed>4?pickB(FULL,bear.fed):pickB(FISH,bear.fed-1));for(let n=0;n<4;n++)setTimeout(()=>hiss('bandpass',1400,500,.16,.09),n*230)}})}
+// a snowball thrown right beside him: now and then he returns the favour
+function grudge(p,q){if(byBear(q)>6&&byBear(p)>6||solemn())return;if(p.du[0]%2){growl('hmph. mind the fur.');does('shake',1);return}
+  does('shake',1);growl('my turn.');const m=mesh(geo.ball,ballM,0,-9,0);m.scale.setScalar(.2);balls.push({p:{x:bear.at[0],z:bear.at[1],du:[p.du[0]+1]},q:p,m,t:-1.6,l:.5+byBear(p)*.045})}
+function witness(){if(!solemn())growl(pickB(['goodbye, old thing.','there it goes.','that was brave.','lighter now?'],landed.size),4)}
+function biscuit(dt){const b=bear,c=Date.now()/1000,n=Math.floor(c/17);b.wake=Math.max(0,(b.wake||0)-dt);b.doT=Math.max(0,(b.doT||0)-dt);if(!b.doT)b.do='';b.fed=Math.max(0,(b.fed||0)-dt/90*(b.fed>0));
+  if(n!==b.tick){const first=b.tick===undefined;b.tick=n;if(!first&&!(b.line&&b.line.t<b.line.d)&&b.love<=0&&hsh(n%9973,21)<(over()?.9:.6)&&people().some(p=>byBear(p)<10))growl(pickB(IDLE[over()?'fest':b.nap&&b.rest?'nap':b.up>.5?'walk':'rest'],Math.floor(hsh(n%9973,22)*97)),4.2,true)}
+  if(solemn()&&(b.talk?.length||b.line)){b.talk=[];b.line=null}if(b.talk?.length&&!(b.line&&b.line.t<b.line.d)){b.line=b.talk.shift();b.wake=Math.max(b.wake,8)}if(b.line)b.line.t+=dt;const speaking=b.line&&b.line.t<b.line.d&&!b.nap;b.jaw.scale.y=.05+(speaking&&!calm?Math.abs(Math.sin(time*11))*.09:0)
+  if(b.do==='sneeze'&&b.doT<.6&&!b.sn){b.sn=1;hiss('highpass',900,3000,.35,.3);const a=b.g.rotation.y+b.look;for(let k=0;k<34;k++)spark(b.at[0]+Math.sin(a)*.5,ground(...b.at)+1.1,b.at[1]+Math.cos(a)*.5,Math.sin(a)*(1+R()*3)+(R()-.5)*1.6,R()*1.8,Math.cos(a)*(1+R()*3)+(R()-.5)*1.6,[.8,.92,1],.5+R()*.5,{s:.13,g:1})}if(b.do!=='sneeze')b.sn=0;
+  if(b.do==='shake'&&R()<dt*50)spark(b.at[0]+(R()-.5),ground(...b.at)+1.2,b.at[1]+(R()-.5),(R()-.5)*3,R()*2,(R()-.5)*3,[.8,.92,1],.6,{s:.12,g:1});
+  if(busy()||cam.position.distanceTo(b.g.position)>19)return;const o=onScreen(b.at[0],ground(...b.at)+(b.nap&&b.rest?1.75:2.25),b.at[1]);if(!o)return;
+  const near=people().some(p=>byBear(p)<6);if(near)write('Biscuit',o[0],o[1],[190,225,240]);
+  if(b.line&&b.line.t<b.line.d){const h=(b.line.s.length/2+1)/wc*W;write(b.line.s,clamp(o[0],h,Math.max(h,W-h)),o[1]-H/wr*2,[235,245,250],clamp((b.line.d-b.line.t)*2,0,1))}}
+// what his body does about it: [head up/down, head tilt, body sway, hop]
+function mime(){const b=bear,t=b.doT;if(calm)return[0,0,0,0];switch(b.do){case'nod':return[Math.sin(t*9)*.28,.12,0,0];case'sniff':return[-.42+Math.sin(t*16)*.07,0,0,0];case'sneeze':return t>.6?[-.55*(1.7-t)/1.1,0,0,0]:[.75,0,0,0];case'chew':return[Math.sin(t*20)*.13,0,0,0];case'shake':return[0,Math.sin(t*32)*.45,Math.sin(t*32)*.09,0];case'dance':{const q=beat();return[Math.sin(q*2)*.16,Math.sin(q)*.32,Math.sin(q)*.13,Math.abs(Math.cos(q))*.13]}}return over()&&finT<60?[-.5,0,0,0]:!over()&&slotNow()<1?[-.5,0,0,0]:[0,0,0,0]}
+function hugged(p,i){notice(0,p);const q=people().find(q=>q.i===i);if(!q||q===p||Math.hypot(q.x-p.x,q.z-p.z)>4||q.sit||p.sit)return;p.hugT=q.hugT=2.8;p.hw=q;q.hw=p;if(locals.includes(p)){p.go=null;p.want=p.paw=p.gat=0}for(let k=0;k<4;k++)cuddles.push({p,q,t:-k*.45,x:(R()-.5)*.6});chime(4)}
 const rugs=[];for(let k=0;k<5;k++){const g=new THREE.Group(),a=SEATS[k*3+1][4],wool=[mat('#a8283c',{emissive:col('#a8283c'),emissiveIntensity:.35}),mat('#e8c890',{emissive:col('#e8c890'),emissiveIntensity:.3})];g.rotation.y=a;scene.add(g);g.visible=false;   // one blanket per bench, drawn over two laps
   for(let i=0;i<9;i++){const w=wool[i%4===2?1:0],x=(i-4)*.17;for(const[y,z,h,d,t]of[[.93,.3,.1,.62,.08],[.68,.6,.5,.09,-.1],[1.03,-.36,.6,.1,.1]]){const o=mesh(BOX,w,x,y,z,g);o.scale.set(.172,h,d);o.rotation.x=t;o.receiveShadow=false}}rugs.push(g)}
 function cosy(dt){const on=new Set();for(const p of people()){if(p.bl&&!p.sit)p.bl=false;const q=p.bl&&beside(p);if(q){const k=(p.sit-1)/3|0,g=rugs[k],x=(p.x+q.x)/2,z=(p.z+q.z)/2;on.add(k);g.position.set(x,ground(x,z),z)}}rugs.forEach((g,k)=>g.visible=on.has(k));
@@ -619,7 +672,7 @@ function cosy(dt){const on=new Set();for(const p of people()){if(p.bl&&!p.sit)p.
 const byBear=p=>Math.hypot(p.x-bear.at[0],p.z-bear.at[1]);
 function pet(p){if(!p||p.toss||p.petT>0)return;stand(p);p.go=null;if(byBear(p)<1.75&&!p.up)stroke(p);else{route(p,bear.spots.slice().sort((a,b)=>Math.hypot(a[0]-p.x,a[1]-p.z)-Math.hypot(b[0]-p.x,b[1]-p.z))[0]);p.paw=1;refresh()}}
 function stroke(p){p.petT=2.4;p.e=(p.e+1)%1000;happy(p);send()}
-function happy(p){p.petT=2.4;bear.love=2.8;bear.mood=p.e%3;rumble()}   // hearts, a nose in the air, or a roll on its side
+function happy(p){p.petT=2.4;bear.love=2.8;bear.mood=p.e%3;bear.pal=p;bear.pats=(bear.pats||0)+1;rumble();growl(bear.nap?'mm? oh. it\'s you.':bear.pats===1?'who is '+p.n+'? oh. a friend.':pickB(PATS,p.e),3.4)}   // hearts, a nose in the air, or a roll on its side
 function sitDown(p,n=nearest(p)){if(!n||taken(n,p))return;if(p.sit)stand(p);p.want=n;p.paw=p.gat=0;route(p,SEATS[n-1].slice(2,4));refresh()}
 function stand(p){p.bl=false;p.want=p.paw=p.gat=0;if(!p.sit)return;p.up=SEATS[p.sit-1].slice(2,4);p.sit=0;send();refresh()}
 function seated(p,dt){                 // true while the bench decides where this player is
@@ -653,7 +706,7 @@ function step(dt){
   {const p=me(),k=nearby(p);if(k!==step.k){step.k=k;refresh()}}
   for(const p of remotes.values()){const x=p.x,z=p.z,k=ease(p.far?2.6:9,dt);p.x+=(p.tx-x)*k;p.z+=(p.tz-z)*k;p.a+=turn(p.a,p.ta)*ease(10,dt);tread(p,Math.hypot(p.x-x,p.z-z),dt)}
   for(const p of people()){p.sp=lerp(p.sp,p.moved||0,ease(12,dt));if(finT>1.5&&!p.y&&!p.sit&&!calm&&R()<dt*1.1)p.vy=3.6;p.y+=p.vy*dt;p.vy-=13*dt;if(p.y<=0){p.y=0;p.vy=0}}
-  for(const f of flights){smoulder(f,dt);if(f.t>=BURN){scene.remove(f.m);f.m.material.dispose();land(f.i,f.c)}}flights=flights.filter(f=>f.t<BURN);
+  for(const f of flights){smoulder(f,dt);if(f.t>=BURN){scene.remove(f.m);f.m.material.dispose();land(f.i,f.c);witness()}}flights=flights.filter(f=>f.t<BURN);
   fuel+=dt*(170+heat*260)*(calm?.6:1);while(fuel>1){fuel--;const tall=R()**1.6;flame(0,.2+R()*.5,(1.15+heat*.35)*(1-tall*.45),(1.5+heat*2.9+punch*2.6)*(.65+tall*.75),.62+heat*.38)}
   const up=finT>=0&&finT<2.4?1.6:0;fuel2+=dt*up*170;while(fuel2>1){fuel2--;flame(0,2.5,.6,6+R()*5,1)}   // the last letter: a pillar of fire
   if(R()<dt*(9+heat*34))spark((R()-.5)*1.6,1.4,(R()-.5)*1.6,(R()-.5)*1.8,2+R()*3,(R()-.5)*1.8,hot(.7+R()*.3),1.6+R()*2.4,{s:.07,w:R()*6});
@@ -738,7 +791,7 @@ function draw(dt){
   flashL.color.setRGB(...flash);flashL.intensity=.55;sky.material.uniforms.fl.value.setRGB(...flash);sky.material.uniforms.t.value=time;sky.material.uniforms.dim.value=1-.9*clamp(finT,0,1);sky.material.uniforms.h.value=h;snow.material.uniforms.t.value=time%1e4;snow.material.uniforms.x.value=air.x%28e3;snow.material.uniforms.n.value=air.snow;snow.material.uniforms.c.value.copy(cam.position);snow.material.uniforms.l.value=h;
   fill.position.copy(cam.position);fill.intensity=$('join').open?.6:.28;
   for(const p of people()){pose(p,dt);const q=!$('join').open&&cam.position.distanceTo(p.av.root.position)<24&&onScreen(p.x,p.av.root.position.y+(p.h===2?2.15:1.95),p.z);if(q)write(p.n,q[0],q[1],p===me()?[255,255,255]:PAL[p.c])}
-  festive(dt);cosy(dt);together(dt);if(!busy()&&bear.nap&&bear.rest&&bear.love<=0)for(let k=0;k<3;k++){const t=(time*.28+k/3)%1,o=onScreen(bear.at[0]+t*.7,ground(...bear.at)+1.1+t*1.3,bear.at[1]);if(o)write(t<.5?'z':'Z',o[0],o[1],[190,220,235],Math.sin(t*Math.PI))}
+  festive(dt);cosy(dt);together(dt);biscuit(dt);if(!busy()&&bear.nap&&bear.rest&&bear.love<=0&&!(bear.line&&bear.line.t<bear.line.d))for(let k=0;k<3;k++){const t=(time*.28+k/3)%1,o=onScreen(bear.at[0]+t*.7,ground(...bear.at)+1.1+t*1.3,bear.at[1]);if(o)write(t<.5?'z':'Z',o[0],o[1],[190,220,235],Math.sin(t*Math.PI))}
   if(!busy())for(const h of bear.hearts){const o=onScreen(bear.at[0]+h.x,ground(...bear.at)+1.9+h.t*.8,bear.at[1]);if(o)write('<3',o[0],o[1],[255,120,170],clamp(2-h.t,0,1))}
   let n=0;const put=(x,y,z,r,g,b,s)=>{if(n>=MAX)return;pp[n*3]=x;pp[n*3+1]=y;pp[n*3+2]=z;pc[n*3]=r;pc[n*3+1]=g;pc[n*3+2]=b;ps[n++]=s};
   for(const q of P){if(q.at>0)continue;const l=1-q.t/q.life;if(q.fire){let c=hot(l*1.05);if(q.tint){const m=clamp(1-Math.abs(l-.45)*2.4,0,1)*.8;c=c.map((v,i)=>lerp(v,q.tint[i],m))}put(q.x,q.y,q.z,c[0]*.13,c[1]*.13,c[2]*.13,q.s*(.35+l*.75))}
@@ -913,7 +966,7 @@ function hear(peers){                                       // everything here c
       if(!o||!okId(o.i)||locals.some(l=>l.i===o.i)||seen.size>=30||typeof o.n!=='string'||!int(o.c,0,5)||!int(o.h,0,3)||!int(o.k,0,4)||![o.x,o.z,o.a].every(Number.isFinite))continue;
       seen.add(o.i);const n=[...o.n.replace(/[\p{C}\p{Z}]+/gu,' ').trim()].slice(0,14).join('')||'Someone',x=clamp(o.x,-EDGE,EDGE),z=clamp(o.z,-EDGE,EDGE);let p=remotes.get(o.i);
       if(!p){p=mk(o.i,n,o.c,o.h,o.k,x,z);p.j=o.j;p.e=o.e;remotes.set(o.i,p);ch=true;if(enrol(o.i,n,o.c))grew=true}
-      p.far=!!e.far;p.n=n;p.c=o.c;p.h=o.h;p.k=o.k;p.tx=x;p.tz=z;p.ta=o.a%TAU;p.s=int(o.s,0,3)?o.s:0;p.sit=int(o.b,0,SEATS.length)?o.b:0;if(int(o.e,0,999)&&o.e!==p.e){p.e=o.e;happy(p)}p.bl=o.w===1&&p.sit>0;if(Array.isArray(o.g)&&int(o.g[0],0,999)&&okId(o.g[1])&&o.g[0]!==(p.hg?.[0]??0)){const was=p.hg||p.old;p.hg=o.g;if(was)hugged(p,o.g[1])}if(Array.isArray(o.u)&&int(o.u[0],0,999)&&int(o.u[1],1,15)&&(o.u[1]<7||o.u[1]>9)&&(o.u[2]===''||okId(o.u[2]))&&o.u[0]!==(p.du?.[0]??0)){const was=p.du||p.old;p.du=o.u.slice(0,3);if(was)enact(p)}p.old=1;if(o.j!==p.j){p.j=o.j;if(!p.y&&!p.sit)p.vy=4.6}
+      p.far=!!e.far;p.n=n;p.c=o.c;p.h=o.h;p.k=o.k;p.tx=x;p.tz=z;p.ta=o.a%TAU;p.s=int(o.s,0,3)?o.s:0;p.sit=int(o.b,0,SEATS.length)?o.b:0;if(int(o.e,0,999)&&o.e!==p.e){p.e=o.e;happy(p)}p.bl=o.w===1&&p.sit>0;if(Array.isArray(o.g)&&int(o.g[0],0,999)&&okId(o.g[1])&&o.g[0]!==(p.hg?.[0]??0)){const was=p.hg||p.old;p.hg=o.g;if(was)hugged(p,o.g[1])}if(Array.isArray(o.u)&&int(o.u[0],0,999)&&int(o.u[1],1,40)&&(o.u[1]<8||o.u[1]>9)&&(o.u[2]===''||okId(o.u[2]))&&o.u[0]!==(p.du?.[0]??0)){const was=p.du||p.old;p.du=o.u.slice(0,3);if(was)enact(p)}p.old=1;if(o.j!==p.j){p.j=o.j;if(!p.y&&!p.sit)p.vy=4.6}
     }
     if(merge(q.b,q.rd,past,q.m,q.v)){ch=grew=true}
   }
@@ -940,7 +993,7 @@ function refresh(){roll();
   $('unf').hidden=!p||p.s!==2||p.toss||shut||over();
   $('go').disabled=!!p&&!over()&&(p.toss||shut||w>=PER);
   if(shut&&!over()&&$('letter').open)$('letter').close();
-  $('pet').hidden=!p||!p.nb||!!p.sit||/^(five|dance)/.test(nearby(p));$('pet').disabled=!!p&&p.toss;{const k=$('pet').hidden?nearby(p):'',q=k.startsWith('hug')&&people().find(q=>'hug'+q.i===k);$('act').hidden=!k;{const w=k.match(/^(five|dance)(.+)/),o=w&&people().find(q=>q.i===w[2]);if(o)$('act').dataset.t=(w[1]==='five'?'High five ':'Dance with ')+o.n;else $('act').dataset.t=''}$('tog').hidden=!p||people().length<2||!!show&&!over()||p.toss;$('act').textContent=$('act').dataset.t||(q?`Hug ${q.n}`:k==='blanket'?(p.bl||beside(p)?.bl?'Fold the blanket':'Share a blanket'):'Read the kind notes');$('sit').hidden=!p||!$('pet').hidden||/^(five|dance)/.test(k);$('sit').textContent=p&&(p.sit||p.want)?'Stand up':show&&!over()?'Sit and listen':'Sit down'}$('sit').disabled=!!p&&p.toss;$('jump').style.display=p?.sit?'none':'';
+  $('pet').hidden=!p||!p.nb||!!p.sit||/^(five|dance)/.test(nearby(p));$('fish').hidden=$('talk').hidden=$('pet').hidden;$('talk').disabled=!!p&&p.toss||solemn();$('fish').disabled=$('pet').disabled=!!p&&p.toss;{const k=$('pet').hidden?nearby(p):'',q=k.startsWith('hug')&&people().find(q=>'hug'+q.i===k);$('act').hidden=!k;{const w=k.match(/^(five|dance)(.+)/),o=w&&people().find(q=>q.i===w[2]);if(o)$('act').dataset.t=(w[1]==='five'?'High five ':'Dance with ')+o.n;else $('act').dataset.t=''}$('tog').hidden=!p||people().length<2||!!show&&!over()||p.toss;$('act').textContent=$('act').dataset.t||(q?`Hug ${q.n}`:k==='blanket'?(p.bl||beside(p)?.bl?'Fold the blanket':'Share a blanket'):'Read the kind notes');$('sit').hidden=!p||!$('pet').hidden||/^(five|dance)/.test(k);$('sit').textContent=p&&(p.sit||p.want)?'Stand up':show&&!over()?'Sit and listen':'Sit down'}$('sit').disabled=!!p&&p.toss;$('jump').style.display=p?.sit?'none':'';
   $('add').hidden=!p||locals.length>7||over();$('swap').hidden=locals.length<2;if(p)$('swap').textContent='Playing: '+p.n;
   const all=`${n} ${n===1?'letter':'letters'}`,reading=show||!over()&&Object.keys(G.rd).length>0&&!shut;
   const s=over()?`Happy new year! ${all} went up with the old one.`:shut?'Everyone look up.':show?(show.i[0]==='P'?`A premonition for ${nameOf(show.i.slice(1))}.`:'The letters are being read.'):reading?'The letters are being read.':(p&&p.s===2?'Your letter is ready for the fire.':`${all} in the fire.`)+` Be back by ${back}.`;
@@ -1031,13 +1084,13 @@ if(window.fireInvite){$('inv').hidden=$('linkbox').hidden=false;$('link').value=
   $('inv').onclick=async()=>{const url=window.fireInvite;let done='';if(matchMedia('(pointer:coarse)').matches&&navigator.share)try{await navigator.share({title:'Come sit by the fire',url});done='Invite sent'}catch(e){if(e.name==='AbortError')return}
     if(!done)try{await navigator.clipboard.writeText(url);done='Link copied'}catch{refresh();$('circ').showModal();$('link').focus();return}
     $('inv').textContent=done;setTimeout(()=>$('inv').textContent='Copy invite link',2000)}}
-const sit=p=>{if(!p||p.toss)return;if(p.sit||p.want){p.go=null;stand(p);refresh()}else sitDown(p)};$('sit').onclick=()=>sit(me());$('pet').onclick=()=>pet(me());$('act').onclick=()=>kindly(me());
+const sit=p=>{if(!p||p.toss)return;if(p.sit||p.want){p.go=null;stand(p);refresh()}else sitDown(p)};$('sit').onclick=()=>sit(me());$('pet').onclick=()=>pet(me());$('fish').onclick=()=>act2(me(),7);if(touch)$('pet').textContent='Pet';ASKS.forEach(([t],k)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('chat').close();act2(me(),20+k)};$('asks').append(b)});const openChat=()=>{if(!$('talk').hidden&&!$('talk').disabled)$('chat').showModal()};$('talk').onclick=openChat;$('chx').onclick=()=>$('chat').close();$('act').onclick=()=>kindly(me());
 function openSoc(){const p=me();if(!p||$('tog').hidden)return;const q=pal(p),d=q?gap(p,q):1e9;$('sow').textContent=q?`${q.n} is closest${d>4?'. Walk up to them for cocoa and sparklers.':'.'}`:'';[...$('does').children].forEach((b,n)=>{const k=n+1;b.disabled=k<5&&d>DOES[k][1]});$('soc').showModal()}
 const doing=(box,k,t)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('soc').close();act2(me(),k)};$(box).append(b)};DOES.forEach((d,k)=>doing('does',k,d[0]));SAYS.forEach((t,k)=>doing('says',k+10,t));$('tog').onclick=openSoc;$('sox').onclick=()=>$('soc').close();
 const jump=p=>{if(p?.sit)return stand(p);if(p&&!p.y){p.vy=4.6;p.j=(p.j+1)%1000;send()}};$('jump').onclick=()=>jump(me());
 addEventListener('keydown',e=>{if(busy()||e.ctrlKey||e.metaKey||e.altKey)return;const b=e.target.closest?.('button');
   if(e.code.startsWith('Arrow'))e.preventDefault();keys[e.code]=true;
-  if(e.repeat||b&&/Enter|Space/.test(e.code))return;if(e.code==='Space'){e.preventDefault();jump(me())}if(e.code==='KeyE')sit(me());if(e.code==='KeyG'){e.preventDefault();openSoc()}if(e.code==='KeyF')$('pet').hidden?kindly(me()):pet(me());if(e.code==='Enter'){e.preventDefault();if(!$('go').disabled)go()}});
+  if(e.repeat||b&&/Enter|Space/.test(e.code))return;if(e.code==='Space'){e.preventDefault();jump(me())}if(e.code==='KeyE')sit(me());if(e.code==='KeyR'&&!$('fish').hidden)act2(me(),7);if(e.code==='KeyT'){e.preventDefault();openChat()}if(e.code==='KeyG'){e.preventDefault();openSoc()}if(e.code==='KeyF')$('pet').hidden?kindly(me()):pet(me());if(e.code==='Enter'){e.preventDefault();if(!$('go').disabled)go()}});
 const letGo=()=>{for(const k in keys)keys[k]=false;stick.x=stick.y=0};
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',letGo);
 document.querySelectorAll('footer button,#tools button').forEach(b=>b.addEventListener('pointerup',()=>setTimeout(()=>b.blur())));
