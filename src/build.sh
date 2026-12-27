@@ -14,6 +14,8 @@ s=s.replace(/<meta name="claude:search"[^>]*>/,`<meta name="description" content
 <meta property="og:title" content="Come sit by the fire">
 <meta property="og:description" content="Write a letter to the old year and burn it with your friends. The last one sets off the sky.">
 <meta name="referrer" content="no-referrer">`);
+r("/*voice*/{}/*voice*/",fs.readFileSync("voice/lines.json","utf8").trim());
 fs.writeFileSync("../docs/index.html",s)'
-{ echo "three.js r128"; cat node_modules/three/LICENSE; echo; echo "Trystero"; cat node_modules/trystero/LICENSE; } > ../docs/LICENSES.txt
+{ echo "three.js r128"; cat node_modules/three/LICENSE; echo; echo "Trystero"; cat node_modules/trystero/LICENSE; echo; echo "The voice of the bear is computer-generated, with a stock voice of Supertonic 3 by Supertone Inc. (code MIT, model OpenRAIL-M)"; } > ../docs/LICENSES.txt
+rm -rf ../docs/voice; mkdir ../docs/voice; cp voice/*.mp3 ../docs/voice/
 touch ../docs/.nojekyll
