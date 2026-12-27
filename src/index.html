@@ -266,7 +266,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(200,32,20),new THREE.ShaderMat
  float m=distance(v,normalize(vec3(-.55,.62,-.62)));c+=smoothstep(.044,.039,m)*vec3(.75,.85,.8)+vec3(.05,.09,.1)*exp(-m*9.);
  gl_FragColor=vec4(c,1.);}`}));scene.add(sky);
 {const n=700,p=new Float32Array(n*3),c=new Float32Array(n*3);for(let i=0;i<n;i++){const a=rnd()*TAU,y=.05+rnd()*.95,r=Math.sqrt(1-y*y),b=.25+rnd()**3*1.6;p.set([Math.cos(a)*r*190,y*190,Math.sin(a)*r*190],i*3);c.set([b*.85,b,b],i*3)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({depthWrite:false,size:1.9,sizeAttenuation:false,vertexColors:true,fog:false})))}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:1.9,sizeAttenuation:false,vertexColors:true,fog:false})))}
 
 // snow
 {const g=new THREE.PlaneGeometry(150,150,110,110);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,ground(p.getX(i),p.getZ(i)));g.computeVertexNormals();const m=mesh(g,new THREE.MeshLambertMaterial({color:col('#a3b8be')}),0,0,0);m.castShadow=false}
@@ -729,70 +729,43 @@ function step(dt){
 /* ---------- picture ---------- */
 let W=1,H=1,dpr=1,scale=1,rt,prev=null;
 const pcam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),gc=document.createElement('canvas'),gt=new THREE.CanvasTexture(gc);gt.generateMipmaps=false;gt.minFilter=gt.magFilter=THREE.LinearFilter;
-// Two passes. The first works out one pixel per character: its colour, and the glyph whose shape best matches the light in the
-// cell, compared in six places, so edges fall inside a character and not only between them. The second draws the glyphs.
-const GLYPHS=[...` .'\`,:;-_~=+^"*!/\\|()[]{}<>?ilrvcszxJLTYVCouneaZXUOQ08mwdbpqkh#%&$@MWB`],NG=GLYPHS.length,FLAT=[...' .,:;r+i*cxs%#&@'].map(c=>GLYPHS.indexOf(c));
-const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
-const pick6=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:null},z:{value:null},grid:{value:new THREE.Vector2(1,1)},span:{value:new THREE.Vector2(1,1)},hasZ:{value:0},F:{value:FLAT},A:{value:Array.from({length:NG},()=>new THREE.Vector3())},B:{value:Array.from({length:NG},()=>new THREE.Vector3())}},vertexShader:VS,
- fragmentShader:`varying vec2 u;uniform sampler2D t,z;uniform vec2 grid,span;uniform float hasZ;uniform vec3 A[${NG}],B[${NG}];uniform float F[16];
+const post=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:null},g:{value:gt},res:{value:new THREE.Vector2()},cell:{value:new THREE.Vector2()},x:{value:null},xs:{value:new THREE.Vector2(1,1)}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`varying vec2 u;uniform sampler2D t,g;uniform vec2 res,cell;
  vec3 aces(vec3 c){return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);}
- vec3 tone(vec3 c){c*=1.15;float m=max(c.r,max(c.g,c.b))+1e-4;return pow(mix(aces(c),c/m*aces(vec3(m)).r,.78),vec3(.4545));}   // bright light keeps its colour
- float D(vec2 p){float d=texture2D(z,p).r;return .1*260./(260.-d*259.9);}
- float lum(vec3 c){return mix(dot(c,vec3(.3,.55,.15)),max(c.r,max(c.g,c.b)),.45);}
- void main(){vec2 d=span/grid,p=floor(gl_FragCoord.xy)*d+d*.5;
-  vec3 g=texture2D(t,p,3.).rgb*.04+texture2D(t,p,4.5).rgb*.05+texture2D(t,p,6.).rgb*.045,s[6],c=vec3(0.);
-  s[0]=tone(texture2D(t,p+d*vec2(-.25,.33)).rgb+g);s[1]=tone(texture2D(t,p+d*vec2(.25,.33)).rgb+g);s[2]=tone(texture2D(t,p+d*vec2(-.25,0.)).rgb+g);
-  s[3]=tone(texture2D(t,p+d*vec2(.25,0.)).rgb+g);s[4]=tone(texture2D(t,p+d*vec2(-.25,-.33)).rgb+g);s[5]=tone(texture2D(t,p+d*vec2(.25,-.33)).rgb+g);
-  vec3 a=vec3(lum(s[0]),lum(s[1]),lum(s[2])),b=vec3(lum(s[3]),lum(s[4]),lum(s[5]));
-  float hi=max(max(a.x,max(a.y,a.z)),max(b.x,max(b.y,b.z))),lo=min(min(a.x,min(a.y,a.z)),min(b.x,min(b.y,b.z)));
-  // the colour is that of the brighter part, as the darker part is left to the gaps in the glyph
-  float w=0.;for(int i=0;i<6;i++){float q=lum(s[i]),k=.08+smoothstep(lo-.02,hi+.001,q);c+=s[i]*k;w+=k;}c/=w;
-  // outlines: whatever lies just behind something nearer is dimmed, and creases are drawn faintly
-  float o=0.;if(hasZ>.5){float m=D(p),l=D(p-vec2(d.x,0.)),q=D(p+vec2(d.x,0.)),n=D(p+vec2(0.,d.y)),e=D(p-vec2(0.,d.y)),near=min(min(l,q),min(n,e));
-   o=smoothstep(.05,.16,(m-near)/near)*.52;o=max(o,smoothstep(.012,.05,(abs(l+q-2.*m)*.5+abs(n+e-2.*m)*.35)/m)*.22);o*=1.-smoothstep(.75,1.,hi)*.6;}
-  c*=1.-o;float v=clamp((hi*(1.-o)-.1)/.86,0.,1.);
-  float r=hi-lo;vec3 ta=vec3(v),tb=vec3(v);if(r>.07){float k=smoothstep(.07,.22,r);ta*=mix(vec3(1.),(a-lo)/r*.92+.08,k);tb*=mix(vec3(1.),(b-lo)/r*.92+.08,k);}
-  ta*=ta*.35+.65;tb*=tb*.35+.65;
-  float best=1e9,id=0.;for(int i=0;i<${NG};i++){vec3 x=A[i]-ta,y=B[i]-tb;float e=dot(x,x)+dot(y,y);if(e<best){best=e;id=float(i);}}
-  // an even patch has no shape to follow: there the characters simply grow denser with the light
-  if(r<.1){vec2 h=floor(gl_FragCoord.xy);float n=fract(sin(dot(h,vec2(12.99,78.23)))*43758.5)-.5,m=floor(clamp(pow(v,.8)*15.4+n*.9,0.,15.)+.0);for(int i=0;i<16;i++)if(abs(float(i)-m)<.5)id=F[i];}
-  if(v<.015)id=0.;gl_FragColor=vec4(c,id/255.);}`});
-const post=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{k:{value:null},g:{value:gt},s:{value:null},grid:{value:new THREE.Vector2()},cell:{value:new THREE.Vector2()},big:{value:new THREE.Vector2()},res:{value:new THREE.Vector2()},x:{value:null},xs:{value:new THREE.Vector2(1,1)}},vertexShader:VS,
- fragmentShader:`varying vec2 u;uniform sampler2D k,g,s,x;uniform vec2 grid,cell,big,xs,res;
+ vec3 tone(vec3 c){c*=1.1;float m=max(c.r,max(c.g,c.b))+1e-4;return pow(mix(aces(c),c/m*aces(vec3(m)).r,.78),vec3(.4545));}   // bright light keeps its colour
+ vec3 glow(vec2 p){return texture2D(t,p,3.).rgb*.05+texture2D(t,p,4.5).rgb*.06+texture2D(t,p,6.).rgb*.05;}
+ uniform sampler2D x;uniform vec2 xs;
+ vec3 S(vec2 p){return tone(texture2D(t,p).rgb+glow(p));}
+ float L(vec2 p){return dot(tone(texture2D(t,p,1.5).rgb),vec3(.3,.55,.15));}
  float ink(float k,vec2 f){return texture2D(g,vec2((mod(k,16.)+f.x)/16.,1.-(floor(k/16.)+1.-f.y)/14.)).r;}
- void main(){vec3 bg=vec3(.006,.022,.03);vec2 q=gl_FragCoord.xy/res-.5;float vig=1.-dot(q,q)*.35;
- vec4 w=texture2D(x,(floor(gl_FragCoord.xy/big)+.5)/xs);                    // words have a coarser grid of their own
+ void main(){vec3 bg=vec3(.006,.022,.03);vec2 q=u-.5;float vig=1.-dot(q,q)*.4;
+ vec2 big=cell*2.;vec4 w=texture2D(x,(floor(gl_FragCoord.xy/big)+.5)/xs);                    // words sit in the grid, two cells tall
  if(w.a>.002){gl_FragColor=vec4(mix(bg,w.rgb,ink(floor(w.a*255.+.5)-1.,fract(gl_FragCoord.xy/big))),1.);return;}
- vec2 id=floor(gl_FragCoord.xy/cell),f=fract(gl_FragCoord.xy/cell);vec4 c=texture2D(k,(id+.5)/grid);
- float a=texture2D(s,vec2((floor(c.a*255.+.5)+f.x)/${NG}.,f.y)).r,l=dot(c.rgb,vec3(.3,.55,.15));
- vec3 o=mix(vec3(l),c.rgb,1.45);gl_FragColor=vec4(mix(bg+max(o,0.)*.5*vig,clamp((o*1.55+.06)*vig,0.,1.),a),1.);}`});
-const quad=new THREE.PlaneGeometry(2,2),ps1=new THREE.Scene(),ps2=new THREE.Scene();ps1.add(new THREE.Mesh(quad,pick6));ps2.add(new THREE.Mesh(quad,post));let kt=null;
+ vec2 id=floor(gl_FragCoord.xy/cell),f=fract(gl_FragCoord.xy/cell),d=cell/res,p=(id+.5)*d;
+ vec3 c=(S(p+d*vec2(-.25,-.25))+S(p+d*vec2(.25,-.25))+S(p+d*vec2(-.25,.25))+S(p+d*vec2(.25,.25)))*.25;
+ float l=dot(c,vec3(.3,.55,.15)),mx=max(c.r,max(c.g,c.b));
+ float gx=L(p+vec2(d.x,0.))-L(p-vec2(d.x,0.)),gy=L(p+vec2(0.,d.y))-L(p-vec2(0.,d.y));
+ float n=fract(sin(dot(id,vec2(12.99,78.23)))*43758.5)-.5,v=clamp((mix(l,mx,.4)-.17)/.76,0.,1.),k=v<.012?0.:floor(clamp(pow(v,.86)*16.+n*.6,0.,15.));
+ if(length(vec2(gx,gy))>.2&&v<.62&&mx>.14){float a=abs(gx),b=abs(gy);k=a>b*2.2?16.:b>a*2.2?17.:gx*gy>0.?19.:18.;}
+ vec3 o=mix(vec3(l),c,1.9)*(1.15+.75*v)+.04;gl_FragColor=vec4(mix(bg+c*.24*vig,clamp(o*1.12*vig,0.,1.),ink(k,f)),1.);}`});
+const ps2=new THREE.Scene();ps2.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));
 const snow=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:4200},()=>R()*28),3)),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},c:{value:V(0,0,0)},px:pm.uniforms.px,l:{value:1},x:{value:0},n:{value:.5}},
  vertexShader:'uniform float t,px,l,x,n;uniform vec3 c;varying float w;varying vec3 k;void main(){vec3 p=position;float v=.6+fract(p.x*7.)*.7;p+=vec3(sin(t*.5+p.z)*.8,-t*v,cos(t*.4+p.x)*.8);p.x+=x*(.7+fract(p.y*3.)*.6);p.z+=x*.35;p=mod(p-c,28.)-14.+c;vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(.05*px/max(.8,-m.z),1.2,12.);w=smoothstep(.6,2.5,-m.z)*step(0.,p.y)*step(fract(position.x*37.+position.z*11.),n);k=vec3(.42,.6,.64)+vec3(.8,.25,.05)*l*exp(-length(p)*.22);}',
  fragmentShader:'varying float w;varying vec3 k;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(k,w*(1.-d)*.8);}'}));snow.frustumCulled=false;scene.add(snow);
-// two character sheets: the glyphs that paint the picture, at their exact size, and any letter as words need it
-const slot=new Map(),order=[],FONT='"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace';let sheetW=0,sheetH=0,words2,wT,wc=1,wr=1;
-const shc=document.createElement('canvas'),sht=new THREE.CanvasTexture(shc);sht.generateMipmaps=false;sht.minFilter=sht.magFilter=THREE.NearestFilter;post.uniforms.s.value=sht;
-function ink(i){const g=gc.getContext('2d'),w=sheetW,h=sheetH,X=i%16*w,Y=(i/16|0)*h;g.save();g.beginPath();g.rect(X,Y,w,h);g.clip();g.fillStyle='#000';g.fillRect(X,Y,w,h);g.fillStyle='#fff';g.font=`500 ${h*.86}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(order[i],X+w/2,Y+h*.54);g.restore()}
-const sheet=(c,w,h)=>{c.width=w*NG;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#000';g.fillRect(0,0,c.width,h);g.fillStyle='#fff';g.font=`600 ${h*.92}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';GLYPHS.forEach((q,i)=>{g.save();g.beginPath();g.rect(i*w,0,w,h);g.clip();g.fillText(q,i*w+w/2,h*.54);g.restore()});return g};
-function atlas(){const c=post.uniforms.cell.value;sheetW=post.uniforms.big.value.x;sheetH=post.uniforms.big.value.y;gc.width=sheetW*16;gc.height=sheetH*14;for(let i=0;i<order.length;i++)ink(i);gt.dispose();gt.needsUpdate=true;
-  sheet(shc,c.x,c.y);sht.dispose();sht.needsUpdate=true;
-  // how much ink each glyph has in each sixth of its cell, measured large
-  const w=24,h=42,d=sheet(document.createElement('canvas'),w,h).getImageData(0,0,w*NG,h).data,m=GLYPHS.map((_,i)=>[0,1,2,3,4,5].map(k=>{let a=0;for(let y=0;y<14;y++)for(let x=0;x<12;x++)a+=d[(((k>>1)*14+y)*w*NG+i*w+(k&1)*12+x)*4];return a/168/255})),top=Math.max(...m.map(v=>v.reduce((a,b)=>a+b)/6));
-  m.forEach((v,i)=>{const q=v.map(a=>Math.min(1.15,a/top));pick6.uniforms.A.value[i].set(q[0],q[1],q[2]);pick6.uniforms.B.value[i].set(q[3],q[4],q[5])})}
-function slotOf(c){let i=slot.get(c);if(i===undefined){if(order.length>=200){slot.clear();order.length=0}i=order.length;order.push(c);slot.set(c,i);ink(i);gt.needsUpdate=true}return i}
+// character sheet: 16 shades, 4 edge strokes, then any letter as it is needed
+const SHADE=[...' .,:;r+i*cxs%#&@|-/\\'],slot=new Map(),order=[];let sheetW=0,sheetH=0,words2,wT,wc=1,wr=1;
+function ink(i){const g=gc.getContext('2d'),w=sheetW,h=sheetH,X=i%16*w,Y=(i/16|0)*h;g.save();g.beginPath();g.rect(X,Y,w,h);g.clip();g.fillStyle='#000';g.fillRect(X,Y,w,h);g.fillStyle='#fff';g.font=`${i<20?600:500} ${h*.86}px "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(i<20?SHADE[i]:order[i-20],X+w/2,Y+h*.54);g.restore()}
+function atlas(){sheetW=post.uniforms.cell.value.x*2;sheetH=post.uniforms.cell.value.y*2;gc.width=sheetW*16;gc.height=sheetH*14;for(let i=0;i<20+order.length;i++)ink(i);gt.dispose();gt.needsUpdate=true}
+function slotOf(c){let i=slot.get(c);if(i===undefined){if(order.length>=200){slot.clear();order.length=0}i=20+order.length;order.push(c);slot.set(c,i);ink(i);gt.needsUpdate=true}return i}
 function write(str,sx,sy,c,a=1){const l=[...str],x0=Math.round(sx/W*wc-l.length/2),y=wr-1-Math.floor(sy/H*wr);if(y<0||y>=wr)return;l.forEach((h,i)=>{const X=x0+i;if(X<0||X>=wc)return;const k=(y*wc+X)*4;words2[k]=c[0]*a;words2[k+1]=c[1]*a;words2[k+2]=c[2]*a;words2[k+3]=slotOf(h)+1})}
 const wrap=(t,m)=>{const L=[];let l='';for(let w of t.split(/\s+/)){while([...w].length>m){if(l){L.push(l);l=''}L.push([...w].slice(0,m).join(''));w=[...w].slice(m).join('')}if(l&&[...l,...w].length+1>m){L.push(l);l=w}else l=l?l+' '+w:w}if(l)L.push(l);return L};
-function layout(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,3);gl.setPixelRatio(dpr);gl.setSize(W,H,false);cam.aspect=W/H;
-  const U=post.uniforms,fw=gl.domElement.width,fh=gl.domElement.height,two=gl.capabilities.isWebGL2,h=Math.max(8,Math.round(clamp(H/118,6,10)*dpr)),cx=Math.max(5,Math.round(h*.56)),n=Math.max(2,Math.round(18*dpr/h));
-  U.cell.value.set(cx,h);U.big.value.set(cx*n,h*n);U.res.value.set(fw,fh);const cols=Math.ceil(fw/cx),rows=Math.ceil(fh/h);U.grid.value.set(cols,rows);
-  const k=scale*Math.max(1,Math.min(1.6,cols*4/W)),w=Math.max(64,Math.round(W*k)),q=Math.max(64,Math.round(H*k));rt?.depthTexture?.dispose();rt?.dispose();kt?.dispose();
-  const hf=two&&(gl.extensions.has('EXT_color_buffer_float')||gl.extensions.has('EXT_color_buffer_half_float'));
-  rt=new THREE.WebGLRenderTarget(w,q,{type:hf?THREE.HalfFloatType:THREE.UnsignedByteType,generateMipmaps:two,minFilter:two?THREE.LinearMipmapLinearFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
-  if(two){rt.depthTexture=new THREE.DepthTexture(w,q,THREE.UnsignedIntType);rt.depthTexture.minFilter=rt.depthTexture.magFilter=THREE.NearestFilter}
-  kt=new THREE.WebGLRenderTarget(cols,rows,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false});U.k.value=kt.texture;
-  const V6=pick6.uniforms;V6.t.value=rt.texture;V6.z.value=rt.depthTexture;V6.hasZ.value=two?1:0;V6.grid.value.set(cols,rows);V6.span.value.set(cols*cx/fw,rows*h/fh);
-  wc=Math.ceil(fw/cx/n);wr=Math.ceil(fh/h/n);words2=new Uint8Array(wc*wr*4);wT?.dispose();wT=new THREE.DataTexture(words2,wc,wr,THREE.RGBAFormat);wT.minFilter=wT.magFilter=THREE.NearestFilter;U.x.value=wT;U.xs.value.set(wc,wr);pm.uniforms.px.value=q/(2*Math.tan(cam.fov*Math.PI/360));atlas()}
+function layout(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);gl.setPixelRatio(dpr);gl.setSize(W,H,false);cam.aspect=W/H;
+  const h=Math.round(clamp(H/80,8,13)*dpr);post.uniforms.cell.value.set(Math.max(4,Math.round(h*.58)),h);post.uniforms.res.value.set(gl.domElement.width,gl.domElement.height);
+  const k=scale,w=Math.max(64,Math.round(W*k)),q=Math.max(64,Math.round(H*k));rt?.dispose();
+  const hf=gl.capabilities.isWebGL2&&(gl.extensions.has('EXT_color_buffer_float')||gl.extensions.has('EXT_color_buffer_half_float'));
+  rt=new THREE.WebGLRenderTarget(w,q,{type:hf?THREE.HalfFloatType:THREE.UnsignedByteType,generateMipmaps:gl.capabilities.isWebGL2,minFilter:gl.capabilities.isWebGL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
+  post.uniforms.t.value=rt.texture;
+  const cv2=post.uniforms.cell.value;wc=Math.ceil(gl.domElement.width/cv2.x/2);wr=Math.ceil(gl.domElement.height/cv2.y/2);words2=new Uint8Array(wc*wr*4);wT?.dispose();wT=new THREE.DataTexture(words2,wc,wr,THREE.RGBAFormat);wT.minFilter=wT.magFilter=THREE.NearestFilter;post.uniforms.x.value=wT;post.uniforms.xs.value.set(wc,wr);pm.uniforms.px.value=q/(2*Math.tan(cam.fov*Math.PI/360));atlas()}
 const focus=V(0,1.2,4),look=V(0,1.2,0),tmp=V(0,0,0);
 const blocked=(x,y,z)=>solid.some(s=>{const t=(y-(s[4]??=ground(s[0],s[1])))/s[3];return t<1&&Math.hypot(x-s[0],z-s[1])<s[2]*(s[3]>2.6&&s[2]<1?1.9*(1-t):1)+.15});
 function openSide(p){let best=p.a,far=0;for(const o of[.5,-.5,.9,-.9,0,1.5,-1.5,2.2,-2.2,3.1]){let d=.8;const a=p.a+o,y=ground(p.x,p.z)+1.25;while(d<3.6&&!blocked(p.x+Math.sin(a)*d,y+d*.16,p.z+Math.cos(a)*d))d+=.2;if(d>far+.1){far=d;best=a}}return best}   // where the camera has room
@@ -843,7 +816,7 @@ function draw(dt){
     let left=calm?1e9:t*45;write(show.h,W/2,y0,show.c,a);L.forEach((l,i)=>{const c=[...l],x=W/2;if(left>0)write(c.map((h,k)=>k<left?h:' ').join(''),x,y0+(i+2)*lh,[255,244,230],a);left-=c.length})}
   wT.needsUpdate=true;
   pg.setDrawRange(0,n);for(const k of['position','c','s'])pg.attributes[k].needsUpdate=true;
-  gl.setRenderTarget(rt);gl.render(scene,cam);gl.setRenderTarget(kt);gl.render(ps1,pcam);gl.setRenderTarget(null);gl.render(ps2,pcam);
+  gl.setRenderTarget(rt);gl.render(scene,cam);gl.setRenderTarget(null);gl.render(ps2,pcam);
 }
 let last=0,slow=0,seen=0;
 function frame(t){requestAnimationFrame(frame);if(t-last<14)return;const raw=(t-last)/1000,dt=Math.min(.25,raw);last=t;let r=dt;while(r>0){step(Math.min(r,.05));r-=.05}draw(dt);
