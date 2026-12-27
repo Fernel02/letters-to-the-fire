@@ -1,0 +1,15 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "fires": {
+      "$fire": {
+        ".read": "$fire.length === 32",
+        "$item": {
+          ".write": "$fire.length === 32 && $item.length === 24 && !data.exists() && newData.exists()",
+          ".validate": "newData.isString() && newData.val().length <= 3000"
+        }
+      }
+    }
+  }
+}

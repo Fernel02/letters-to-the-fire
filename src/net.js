@@ -3,6 +3,9 @@
 // Where a direct link is impossible, carry.js passes the same data through relays.
 import {joinRoom, getRelaySockets} from 'trystero'
 import {carry} from './carry.js'
+import {store} from './store.js'
+// The address of the Firebase Realtime Database that remembers fires. Not a secret: the rules and the encryption protect it. Empty = no database.
+const STORE = ''
 // The link also carries the fire's midnight (minutes since 1970, base 36), so friends in other time zones share one countdown.
 const CODE = /^#fire-([a-z0-9]{6,32})(?:-([a-z0-9]{4,7}))?$/, abc = 'abcdefghjkmnpqrstuvwxyz23456789', DAY = 864e5
 const midnight = m => { const t = parseInt(m?.[2], 36) * 6e4; return Math.abs(t - Date.now()) < 800 * DAY ? t : 0 }
@@ -35,11 +38,11 @@ window.fireGo = text => {
   return true
 }
 const began = Date.now()
-let blocked = 0, path = null
+let blocked = 0, path = null, saved = null
 // what stands between this page and the others: 'ok', 'wait', 'relays' (cannot reach any meeting server) or 'blocked' (found someone, but no direct path)
 window.fireNet = () => {
   const up = Object.values(getRelaySockets()).filter(s => s?.readyState === 1).length + (path?.up() || 0)
-  return {up, far: path?.far().length || 0, state: Date.now() - blocked < 12e4 ? 'blocked' : up ? 'ok' : Date.now() - began < 12e3 ? 'wait' : 'relays'}
+  return {up, saved: saved ? saved.state() : 'none', far: path?.far().length || 0, state: Date.now() - blocked < 12e4 ? 'blocked' : up ? 'ok' : Date.now() - began < 12e3 ? 'wait' : 'relays'}
 }
 
 const open = () => {
@@ -57,11 +60,14 @@ const open = () => {
       const peers = [{peer: 'me', sameTab: true, isMe: true, kind: 'viewer', presence: mine}]
       for (const [peer, presence] of others) peers.push({peer, sameTab: false, isMe: false, kind: 'viewer', presence})
       for (const [id, presence] of path.far()) peers.push({peer: 'far:' + id, sameTab: false, isMe: false, kind: 'viewer', far: true, presence})
+      if (saved) peers.push({peer: 'store', sameTab: false, isMe: false, kind: 'viewer', presence: saved.all()})
       heard.forEach(f => f({peers}))
     })
   }
   const send = (what, target) => say.send(what, target && {target}).catch(() => {})
   path = carry({code, sid, mine: () => mine, direct, changed: tell, ...(relays && {urls: relays})})
+  const url = window.fireStore ?? (relays ? '' : STORE)      // tests bring their own
+  if (url) saved = store({url, code, changed: tell})
   room.onPeerJoin(({peerId}) => { blocked = 0; others.set(peerId, {}); send(mine, peerId); tell() })
   room.onPeerLeave(({peerId}) => { others.delete(peerId); path.hello(); tell() })
   say.onMessage((data, {peerId}) => {
@@ -69,7 +75,7 @@ const open = () => {
     others.set(peerId, {...others.get(peerId), ...data}); tell()
   })
   return {
-    presence: async patch => { mine = {...mine, ...patch}; path.say(patch); if (others.size) await send(patch) },
+    presence: async patch => { mine = {...mine, ...patch}; path.say(patch); if (patch.b) saved?.keep(mine); if (others.size) await send(patch) },
     onPeers: f => { heard.add(f); tell() },
     onConnection: f => { const on = () => f(navigator.onLine); on(); addEventListener('online', on); addEventListener('offline', on) },
   }
