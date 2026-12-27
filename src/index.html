@@ -415,6 +415,16 @@ const north=(()=>{const c=document.createElement('canvas');c.width=128;c.height=
  const ray=(a,l,w,o)=>{g.save();g.translate(cx,cy);g.rotate(a);const f=g.createLinearGradient(0,0,0,l);f.addColorStop(0,`rgba(255,255,255,${o})`);f.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=f;g.beginPath();g.moveTo(-w,0);g.lineTo(0,l);g.lineTo(w,0);g.fill();g.restore()};
  ray(0,158,9,1);ray(Math.PI,94,8,1);for(const k of[1,-1]){ray(k*Math.PI/2,62,8,1);ray(k*Math.PI/4,40,5,.7);ray(k*Math.PI*.75,40,5,.7)}
  const o=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),color:new THREE.Color(1.5,1.4,1.05),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false})),d=100/Math.hypot(...CRIB);o.position.set(CRIB[0]*d,40,CRIB[1]*d);scene.add(o);return o})();
+// shooting stars: when and where comes from the clock, so friends see the same one. About five a minute, somewhere in the sky; now and then a pair.
+const SHOOT=8,meteors=(()=>{const c=document.createElement('canvas');c.width=256;c.height=32;const g=c.getContext('2d'),t=g.createLinearGradient(0,0,250,0);t.addColorStop(0,'rgba(255,255,255,0)');t.addColorStop(.7,'rgba(255,255,255,.45)');t.addColorStop(1,'#fff');
+ g.fillStyle=t;g.beginPath();g.moveTo(0,16);g.lineTo(244,5);g.arc(244,16,11,-Math.PI/2,Math.PI/2);g.fill();const map=new THREE.CanvasTexture(c);
+ return[0,1].map(()=>{const o=new THREE.Sprite(new THREE.SpriteMaterial({map,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));o.visible=false;scene.add(o);return o})})();
+function falling(){const c=Date.now()/1000,n=Math.floor(c/SHOOT),q=n%99991,h=k=>hsh(q,k+40);
+ meteors.forEach((o,j)=>{const len=.9+h(j+1)*.8,u=(c-n*SHOOT-h(3)*(SHOOT-3)-j*.45)/len;o.visible=h(4)<.68&&(!j||h(5)<.18)&&u>0&&u<1;if(!o.visible)return;
+  const a0=h(6)*TAU+j*.16,dir=h(7)<.5?-1:1,at=v=>{const a=a0+dir*v*(.35+h(8)*.3),y=40+h(9)*18-v*(10+h(10)*12)-j*4;return[Math.sin(a)*92,y,Math.cos(a)*92]},v=calm?.5:u,A=at(v-.2),B=at(v),s0=onScreen(...A),s1=onScreen(...B);
+  if(!s0||!s1){o.visible=false;return}o.position.set((A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2);o.material.rotation=Math.atan2(s0[1]-s1[1],s1[0]-s0[0]);const L=Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])+16;o.scale.set(L,3.4,1);
+  const f=Math.min(1,u*6,(1-u)*2.6);o.material.color.setRGB(4.2*f,4.4*f,5*f);
+  if(!j&&falling.n!==n&&!calm){falling.n=n;if(h(11)<.3&&!(bear.line&&bear.line.t<bear.line.d)&&!(bear.nap&&bear.rest)&&people().some(p=>byBear(p)<10))growl(pickB(['shooting star! make a wish!','WHOA! did you see that one?','I wished for dumplings.'],q))}})}
 // the polar bear, lying by the fire and glad of company
 const BEAR=[-2.4,8.8],bear={love:0,look:0,hearts:[]};
 {const g=site(...BEAR,1.1),fur=glowM('#bccfd8',.24,{flatShading:false}),light=glowM('#c4d6de',.22,{flatShading:false}),shade=glowM('#96b2c2',.2,{flatShading:false}),ink=new THREE.MeshBasicMaterial({color:0x080406}),red=glowM('#e0404a',.55);
@@ -789,7 +799,7 @@ function draw(dt){
   flashL.color.setRGB(...flash);flashL.intensity=.55;sky.material.uniforms.fl.value.setRGB(...flash);sky.material.uniforms.t.value=time;sky.material.uniforms.dim.value=1-.9*clamp(finT,0,1);sky.material.uniforms.h.value=h;snow.material.uniforms.t.value=time%1e4;snow.material.uniforms.x.value=air.x%28e3;snow.material.uniforms.n.value=air.snow;snow.material.uniforms.c.value.copy(cam.position);snow.material.uniforms.l.value=h;
   fill.position.copy(cam.position);fill.intensity=$('join').open?.6:.28;
   for(const p of people()){pose(p,dt);const q=!$('join').open&&cam.position.distanceTo(p.av.root.position)<24&&onScreen(p.x,p.av.root.position.y+(p.h===2?2.15:1.95),p.z);if(q)write(p.n,q[0],q[1],p===me()?[255,255,255]:PAL[p.c])}
-  festive(dt);cosy(dt);together(dt);biscuit(dt);if(!busy()&&bear.nap&&bear.rest&&bear.love<=0&&!(bear.line&&bear.line.t<bear.line.d))for(let k=0;k<3;k++){const t=(time*.28+k/3)%1,o=onScreen(bear.at[0]+t*.7,ground(...bear.at)+1.1+t*1.3,bear.at[1]);if(o)write(t<.5?'z':'Z',o[0],o[1],[190,220,235],Math.sin(t*Math.PI))}
+  festive(dt);cosy(dt);together(dt);biscuit(dt);falling();if(!busy()&&bear.nap&&bear.rest&&bear.love<=0&&!(bear.line&&bear.line.t<bear.line.d))for(let k=0;k<3;k++){const t=(time*.28+k/3)%1,o=onScreen(bear.at[0]+t*.7,ground(...bear.at)+1.1+t*1.3,bear.at[1]);if(o)write(t<.5?'z':'Z',o[0],o[1],[190,220,235],Math.sin(t*Math.PI))}
   if(!busy())for(const h of bear.hearts){const o=onScreen(bear.at[0]+h.x,ground(...bear.at)+1.9+h.t*.8,bear.at[1]);if(o)write('<3',o[0],o[1],[255,120,170],clamp(2-h.t,0,1))}
   let n=0;const put=(x,y,z,r,g,b,s)=>{if(n>=MAX)return;pp[n*3]=x;pp[n*3+1]=y;pp[n*3+2]=z;pc[n*3]=r;pc[n*3+1]=g;pc[n*3+2]=b;ps[n++]=s};
   for(const q of P){if(q.at>0)continue;const l=1-q.t/q.life;if(q.fire){let c=hot(l*1.05);if(q.tint){const m=clamp(1-Math.abs(l-.45)*2.4,0,1)*.8;c=c.map((v,i)=>lerp(v,q.tint[i],m))}put(q.x,q.y,q.z,c[0]*.13,c[1]*.13,c[2]*.13,q.s*(.35+l*.75))}
