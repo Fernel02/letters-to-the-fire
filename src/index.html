@@ -80,6 +80,7 @@ input[type=text]{border:0;border-radius:0;background:#0b2026}
 #stick{border:0;border-radius:0;background:none}#stick::before{content:"  ^  \A\A<   >\A\A  v  ";white-space:pre;position:absolute;inset:0;font-size:22px;line-height:23px;text-align:center;color:#e6f4ef}#stick i{background:none;border-radius:0;display:grid;place-items:center;font:600 30px/1 "IBM Plex Mono",monospace;color:var(--fire)}#stick i::before{content:"@"}
 #letter fieldset{margin:8px 0}#letter .opt{margin:6px 0}#letter .opt input[type=radio]+span::before{content:"( ) "}#letter .opt input[type=radio]:checked+span::before{content:"(x) "}#letter textarea{height:min(170px,22vh)}#letter #mem{margin:8px 0}
 #wl{list-style:none;margin:0;padding:0}#wl li{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:space-between;padding:6px 0}#wl b{font-weight:600;overflow-wrap:anywhere}#wl span{color:var(--dim)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}.acts button{min-height:46px;padding:0 2px;font-size:clamp(12px,3.7vw,15px);letter-spacing:-.03em;background:#0b2026}.acts button:disabled{opacity:.45}
 #jl details{margin:0 0 6px;background:#0b2026;padding:8px 10px}#jl summary{cursor:pointer;min-height:28px;overflow-wrap:anywhere}#jl small{color:var(--dim);display:block}#jl p{color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}#jl textarea{display:block;width:100%;min-height:64px;border:0;background:var(--bg);color:var(--ink);padding:6px 8px;resize:vertical}#jl .opt{display:flex;gap:10px;align-items:center;margin:8px 0;cursor:pointer}#jl .opt input{width:20px;height:20px;accent-color:var(--fire)}#jl .due summary{color:var(--fire)}#nt{font-size:18px;color:var(--ink);min-height:3em;margin:12px 0;overflow-wrap:anywhere}
 body.show :is(#tools,#menu,#help,h1){visibility:hidden}
 #join fieldset{margin:8px 0}#join .pick label{height:36px}
@@ -124,7 +125,7 @@ dialog .end{position:sticky;bottom:-12px;margin:10px -12px -12px!important;paddi
  #stick::before{content:"   ^   \A\A<     >\A\A   v   ";font-size:22px;line-height:27px}
  footer{padding:0 calc(10px + var(--sr)) calc(14px + var(--sb)) calc(156px + var(--sl));gap:6px;justify-items:end}
  footer .row{gap:6px;justify-content:flex-end}footer button{min-height:50px;font-size:15px;padding:0 8px}
- footer:has(:is(#pet,#act,#unf):not([hidden])) #jump{display:none}footer #jump,footer #unf{order:2}footer #go{order:3;font-size:17px;min-height:56px;padding:0 10px}
+ footer:has(:is(#pet,#act,#unf):not([hidden])) #jump{display:none}footer #jump,footer #unf{order:2}footer:has(#tog:not([hidden])) #jump{display:none}footer #go{order:3;font-size:17px;min-height:56px;padding:0 10px}
  #status{font-size:14px;line-height:1.35;transition:opacity .6s;max-width:none}#status.rest{opacity:0}
 }
 @media(pointer:coarse) and (orientation:portrait){#status{position:absolute;left:10px;right:10px;bottom:calc(100% + 6px);width:fit-content;margin:0 auto;text-align:center}footer{min-height:calc(150px + var(--sb));align-content:end}}
@@ -139,8 +140,8 @@ dialog .end{position:sticky;bottom:-12px;margin:10px -12px -12px!important;paddi
 </nav>
 <footer id="bar">
  <p id="status" aria-live="polite">Walking up to the clearing...</p>
- <div class="row"><button id="jump">Jump</button><button id="sit" hidden>Sit down</button><button id="pet" hidden>Pet the bear</button><button id="act" hidden></button><button id="unf" hidden>Unfold and edit</button><button id="go" class="main">Join the fire</button></div>
- <p id="help">WASD or arrows walk, shift runs, space jumps, E sits, F pets, hugs or shares, drag looks around, scroll zooms, enter writes and burns.</p>
+ <div class="row"><button id="jump">Jump</button><button id="sit" hidden>Sit down</button><button id="pet" hidden>Pet the bear</button><button id="act" hidden></button><button id="tog" hidden>With friends</button><button id="unf" hidden>Unfold and edit</button><button id="go" class="main">Join the fire</button></div>
+ <p id="help">WASD or arrows walk, shift runs, space jumps, E sits, F pets, hugs or shares, G plays with friends, drag looks around, scroll zooms, enter writes and burns.</p>
 </footer>
 <div id="stick" aria-hidden="true"><i></i></div>
 <p id="nogl" hidden>This game needs WebGL to draw its 3D world, and this browser has it turned off. Try another browser or device.</p>
@@ -176,6 +177,10 @@ dialog .end{position:sticky;bottom:-12px;margin:10px -12px -12px!important;paddi
  <div id="linkbox" hidden><label for="link">Invite link</label><input id="link" type="text" readonly></div>
  <div class="row end"><button id="cx" class="main">Done</button></div>
 </dialog>
+
+<dialog id="soc" aria-labelledby="soh"><h2 id="soh">With friends</h2>
+ <p id="sow"></p><div id="does" class="acts"></div><p style="margin-top:12px">Say something</p><div id="says" class="acts"></div>
+ <div class="row end"><button id="sox" class="main">Close</button></div></dialog>
 
 <dialog id="who" aria-labelledby="whh"><h2 id="whh">Who's at this fire</h2>
  <p id="whf" hidden></p><p id="whp"></p><ul id="wl"></ul>
@@ -483,7 +488,8 @@ function avatar(c,h,k){
     if(h===2)for(const s of[1,-1]){const e=add(geo.ball,A,s*.12,.52,0,[.07,.25,.05],H);e.rotation.z=-s*.2;const i=add(geo.ball,white,s*.12,.52,.035,[.035,.18,.03],H);i.rotation.z=-s*.2}}
   o.arms=[1,-1].map(s=>{const g=new THREE.Group();g.position.set(s*.25,.85,0);o.body.add(g);add(geo.arm,coat,0,0,0,0,g);add(geo.ball,A,0,-.41,0,.095,g);return g});
   o.legs=[1,-1].map(s=>{const g=new THREE.Group();g.position.set(s*.13,.34,0);root.add(g);add(geo.leg,dark,0,0,0,0,g);add(geo.ball,dark,0,-.28,.05,[.11,.075,.17],g);return g});
-  o.paper=mesh(geo.paper,paperM,0,-.5,.06,o.arms[0]);scene.add(root);return o}
+  o.paper=mesh(geo.paper,paperM,0,-.5,.06,o.arms[0]);o.mug=new THREE.Group();o.mug.position.set(0,-.46,.04);o.arms[1].add(o.mug);for(const[m,y,sc]of[[mugM[0],.13,[.14,.26,.14]],[mugM[1],.262,[.12,.02,.12]],[mugM[2],.285,[.055,.04,.055]]]){const q=mesh(geo.cyl,m,0,y,.08,o.mug);q.scale.set(...sc);q.receiveShadow=false}
+  o.stick=mesh(geo.cyl,mugM[2],0,-.64,0,o.arms[1]);o.stick.scale.set(.014,.42,.014);o.mug.visible=o.stick.visible=false;scene.add(root);return o}
 function drop(p){if(p.av){scene.remove(p.av.root);p.av.mats.forEach(m=>m.dispose());p.av=null}}
 function pose(p,dt){
   if(!p.av||p.av.key!==p.c+'.'+p.h+'.'+p.k){drop(p);p.av=avatar(p.c,p.h,p.k)}
@@ -495,6 +501,10 @@ function pose(p,dt){
   if(p.petT>0){set(0,-1.45+Math.sin(time*8)*.22,-.1);set(1,-.3,-.1)}else if(p.burnT>0){const q=p.burnT<.6?-.7:-1.95;set(0,q,-.16);set(1,q,.16)}else if(p.hugT>0){set(0,-1.35,-.62);set(1,-1.35,.62)}else if(fest&&p.s!==1){set(0,-2.8+Math.sin(time*8)*.25,.35);set(1,-2.8-Math.sin(time*8)*.25,-.35)}
   else if(p.s===2&&p.fold<.93){const q=Math.sin(time*7)*.13;set(0,-1.2+q,-.42);set(1,-1.2-q,.42)}
   else if(p.s===1){set(0,-1.15+Math.sin(time*9)*.07,-.35);set(1,-1.15,.35)}else{set(0,p.s===2?-1.25:p.sit?-.62:near?-1.05:-w*.8*mv+.05,near?.02:.18);set(1,p.sit?-.62:near&&p.s!==2?-1.05:w*.8*mv+.05,near?-.02:-.18)}
+  if(p.gt>0&&!(p.petT>0||p.burnT>0||p.hugT>0)){const g=p.gk;if(g===1)set(0,-2.75,.3+(calm?0:Math.sin(time*11)*.4));else if(g===2)set(0,p.gt>.5?-2.9:-1.1,.1);else if(g===3)set(1,-1.5,0);else if(g===6)set(0,p.fv?-2.35:-2.8,-.12);
+    else if(g===5){const b=beat(),u=Math.sin(b);set(0,-1.5-u*1.2,.35);set(1,-1.5+u*1.2,-.35);o.root.position.y+=Math.abs(Math.cos(b))*.13;o.body.rotation.z=u*.16;o.legs[0].rotation.x=Math.max(0,u)*-.7;o.legs[1].rotation.x=Math.max(0,-u)*-.7}}
+  else if(p.mugT>0&&!p.hugT)set(1,(time*.13+p.blink*0+p.c*.17)%1<.12?-2.05:-1.3,.12);else if(p.spT>0&&!p.hugT)set(1,-2.2+(calm?0:Math.sin(time*3+p.c)*.3),-.15);
+  o.mug.visible=p.mugT>0;o.stick.visible=p.spT>0;o.mug.rotation.x=-o.arms[1].rotation.x;if(p.hitT>0)o.body.rotation.x=-.3*p.hitT/.7;
   o.head.rotation.x=lerp(o.head.rotation.x,p.s===1?.42:fest?-.4:0,K);o.tail.rotation.x=-.1-mv*.7+Math.sin(time*3)*.08*(1+mv);
   o.paper.visible=p.s===1||p.s===2;p.blink=p.blink<0?2+R()*4:p.blink-dt;o.eyes.forEach(e=>e.scale.y=p.blink<.12?.006:.05)}
 
@@ -574,9 +584,33 @@ function route(p,to){const out=Math.hypot(p.x,p.z)>6,way=[to];if(out!==Math.hypo
 const beside=p=>p.sit?people().find(q=>q!==p&&q.sit&&Math.abs(q.sit-p.sit)===1&&((q.sit-1)/3|0)===((p.sit-1)/3|0)):null;
 const close=p=>{let b=null,m=1.9;for(const q of people()){const d=Math.hypot(q.x-p.x,q.z-p.z);if(q!==p&&!q.sit&&d<m){m=d;b=q}}return b};
 const byTree=p=>Math.hypot(p.x-TREE[0],p.z-TREE[1])<4;
-function nearby(p){if(!p||p.toss||p.s===1)return'';if(p.sit)return beside(p)?'blanket':'';const q=close(p);return q?'hug'+q.i:byTree(p)?'notes':''}
-function kindly(p){const k=nearby(p);if(k==='blanket'){const q=beside(p);p.bl=!(p.bl||q.bl);if(!p.bl&&locals.includes(q))q.bl=false;send();refresh()}else if(k==='notes')openNotes();else if(k&&!p.hugT){const q=people().find(q=>'hug'+q.i===k);p.hg=[((p.hg?.[0]||0)+1)%1000,q.i];hugged(p,q.i);send()}}
+function nearby(p){if(!p||p.toss||p.s===1)return'';if(!p.sit&&!(p.gt>0&&p.gk>4))for(const q of people())if(q!==p&&q.gt>.5&&!q.sit&&gap(p,q)<4.2){if(q.gk===6&&!q.fv)return'five'+q.i;if(q.gk===5)return'dance'+q.i}if(p.sit)return beside(p)?'blanket':'';const q=close(p);return q?'hug'+q.i:byTree(p)?'notes':''}
+function kindly(p){const k=nearby(p);if(k.startsWith('five'))act2(p,6);else if(k.startsWith('dance'))act2(p,5);else if(k==='blanket'){const q=beside(p);p.bl=!(p.bl||q.bl);if(!p.bl&&locals.includes(q))q.bl=false;send();refresh()}else if(k==='notes')openNotes();else if(k&&!p.hugT){const q=people().find(q=>'hug'+q.i===k);p.hg=[((p.hg?.[0]||0)+1)%1000,q.i];hugged(p,q.i);send()}}
 let cuddles=[];
+// things to do with each other. An act is [counter, kind, who it is for]; everyone's page plays it from that.
+const DOES=[,['Wave',14],['Snowball',14],['Hot cocoa',4],['Sparklers',4],['Dance',0],['High five',0]],SAYS=['Sit with me?','I missed you','Glad you came','Proud of you','Thank you','Look up!'];
+let said=[],balls=[];const ballM=mat('#f4fbff',{emissive:col('#cfe4ee'),emissiveIntensity:.7}),mugM=[mat('#d8433f',{emissive:col('#d8433f'),emissiveIntensity:.4}),mat('#5a3016',{emissive:col('#5a3016'),emissiveIntensity:.5}),mat('#fff2c8',{emissive:col('#fff2c8'),emissiveIntensity:.8})];
+const gap=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z),pal=(p,m=1e9)=>{let b=null;for(const q of people()){const d=gap(p,q);if(q!==p&&d<m){m=d;b=q}}return b};
+const tell=(p,t,c)=>{said=said.filter(q=>q.p!==p);said.push({p,s:t,t:0,c:c||PAL[p.c]})};
+const free=p=>p&&!p.toss&&p.s!==1&&!(Date.now()-(p.didAt||0)<900);          // friends reached through a relay get one update every 0.7 s
+function act2(p,k){if(!free(p)||k>9&&!SAYS[k-10])return;const q=k<10?pal(p,DOES[k][1]||6):null;if(k<5&&!q)return;if(k>4&&k<7&&p.sit)stand(p);p.didAt=Date.now();p.du=[((p.du?.[0]||0)+1)%1000,k,q?.i||''];enact(p);send()}
+function enact(p){const[,k,i]=p.du,q=people().find(q=>q.i===i&&q!==p),d=q?gap(p,q):1e9;
+  if(k>9){if(SAYS[k-10]){tell(p,SAYS[k-10]);chime(2)}return}
+  p.gk=k;p.gt=[0,2.6,.8,2,2,9,7][k];p.gw=q||null;
+  if(k===1){tell(p,'hi'+(q?' '+q.n:'')+'!');chime(3)}
+  if(k===2&&q&&d<19){const m=mesh(geo.ball,ballM,0,-9,0);m.scale.setScalar(.13);balls.push({p,q,m,t:-.3,l:.45+d*.045})}
+  if(k===3&&q&&d<8){for(const o of[p,q]){o.mugT=40;o.spT=0}tell(q,'cocoa from '+p.n,[255,205,150]);chime(1)}
+  if(k===4){for(const o of q&&d<8?[p,q]:[p]){o.spT=24;o.mugT=0}hiss('highpass',2500,6000,.05,1.2);chime(5)}
+  if(k===6){const o=people().filter(o=>o!==p&&o.gk===6&&o.gt>0&&!o.fv&&gap(o,p)<4.5).sort((a,b)=>gap(a,p)-gap(b,p))[0];if(o){p.gt=o.gt=1.1;p.fv=o.fv=1;p.gw=o;o.gw=p;tell(p,'high five!');hiss('highpass',1800,900,.3,.12);chime(6);const y=ground(p.x,p.z)+1.5;for(let n=0;n<26;n++)spark((p.x+o.x)/2,y,(p.z+o.z)/2,(R()-.5)*3,R()*2.4,(R()-.5)*3,n%2?LIN[p.c]:LIN[o.c],.5+R()*.6,{s:.13})}else p.fv=0}}
+const beat=()=>calm?0:Date.now()/1000%1e5*Math.PI*1.9;                        // one shared beat, so everyone dances in step
+function together(dt){for(const p of people()){const g=p.gt>0?p.gk:0;p.gt=Math.max(0,(p.gt||0)-dt);p.hitT=Math.max(0,(p.hitT||0)-dt);p.mugT=Math.max(0,(p.mugT||0)-dt);p.spT=Math.max(0,(p.spT||0)-dt);
+    if(g===5&&p.sp>1.5)p.gt=0;const q=p.gw;if(g&&g<7&&g!==5&&q&&locals.includes(p)&&p.sp<.4&&!p.sit&&!p.go){const f=turn(p.a,Math.atan2(q.x-p.x,q.z-p.z));if(Math.abs(f)>.03){p.a+=f*ease(9,dt);dirty=true}}
+    if(p.av&&p.mugT>0&&!calm&&R()<dt*5){p.av.mug.getWorldPosition(tmpV);spark(tmpV.x,tmpV.y+.35,tmpV.z,0,.45,0,[.5,.55,.6],1.1,{s:.16,w:R()*6})}
+    if(p.av&&p.spT>0&&!calm){tmpV.set(0,-.86,0);p.av.arms[1].localToWorld(tmpV);for(let n=0;n<3;n++)spark(tmpV.x,tmpV.y,tmpV.z,(R()-.5)*3.4,(R()-.35)*3.2,(R()-.5)*3.4,R()<.6?[1.6,.9,.25]:[1.6,1.4,1],.18+R()*.34,{s:.13,g:1});if(R()<dt*14)spark(tmpV.x,tmpV.y,tmpV.z,0,.1,0,[1.6,1.1,.5],.16,{s:.34})}}
+  for(const b of balls){b.t+=dt/b.l;const u=clamp(b.t,0,1),y0=ground(b.p.x,b.p.z)+1.35,y1=ground(b.q.x,b.q.z)+1.05;b.m.visible=b.t>0;b.m.position.set(lerp(b.p.x,b.q.x,u),lerp(y0,y1,u)+Math.sin(u*Math.PI)*b.l*1.1,lerp(b.p.z,b.q.z,u));
+    if(b.t>=1){scene.remove(b.m);b.q.hitT=.7;if(!b.q.y&&!b.q.sit)b.q.vy=2.4;tell(b.q,['poof!','brr!','hey!'][b.p.du[0]%3],[225,242,255]);hiss('lowpass',900,150,.35,.22);for(let n=0;n<30;n++)spark(b.q.x,y1,b.q.z,(R()-.5)*3.4,R()*2.6,(R()-.5)*3.4,[.75,.88,1],.4+R()*.6,{s:.12,g:1.5})}}balls=balls.filter(b=>b.t<1);
+  said=said.filter(q=>(q.t+=dt)<4.2&&people().includes(q.p));if(!busy())for(const q of said){const o=onScreen(q.p.x,ground(q.p.x,q.p.z)+(q.p.h===2?2.15:1.95),q.p.z);if(o){const h=(q.s.length/2+1)/wc*W;write(q.s,clamp(o[0],h,Math.max(h,W-h)),o[1]-H/wr*2,q.c,clamp((4.2-q.t)*2,0,1))}}}
+const tmpV=new THREE.Vector3();
 function hugged(p,i){const q=people().find(q=>q.i===i);if(!q||q===p||Math.hypot(q.x-p.x,q.z-p.z)>4||q.sit||p.sit)return;p.hugT=q.hugT=2.8;p.hw=q;q.hw=p;if(locals.includes(p)){p.go=null;p.want=p.paw=p.gat=0}for(let k=0;k<4;k++)cuddles.push({p,q,t:-k*.45,x:(R()-.5)*.6});chime(4)}
 const rugs=[];for(let k=0;k<5;k++){const g=new THREE.Group(),a=SEATS[k*3+1][4],wool=[mat('#a8283c',{emissive:col('#a8283c'),emissiveIntensity:.35}),mat('#e8c890',{emissive:col('#e8c890'),emissiveIntensity:.3})];g.rotation.y=a;scene.add(g);g.visible=false;   // one blanket per bench, drawn over two laps
   for(let i=0;i<9;i++){const w=wool[i%4===2?1:0],x=(i-4)*.17;for(const[y,z,h,d,t]of[[.93,.3,.1,.62,.08],[.68,.6,.5,.09,-.1],[1.03,-.36,.6,.1,.1]]){const o=mesh(BOX,w,x,y,z,g);o.scale.set(.172,h,d);o.rotation.x=t;o.receiveShadow=false}}rugs.push(g)}
@@ -704,7 +738,7 @@ function draw(dt){
   flashL.color.setRGB(...flash);flashL.intensity=.55;sky.material.uniforms.fl.value.setRGB(...flash);sky.material.uniforms.t.value=time;sky.material.uniforms.dim.value=1-.9*clamp(finT,0,1);sky.material.uniforms.h.value=h;snow.material.uniforms.t.value=time%1e4;snow.material.uniforms.x.value=air.x%28e3;snow.material.uniforms.n.value=air.snow;snow.material.uniforms.c.value.copy(cam.position);snow.material.uniforms.l.value=h;
   fill.position.copy(cam.position);fill.intensity=$('join').open?.6:.28;
   for(const p of people()){pose(p,dt);const q=!$('join').open&&cam.position.distanceTo(p.av.root.position)<24&&onScreen(p.x,p.av.root.position.y+(p.h===2?2.15:1.95),p.z);if(q)write(p.n,q[0],q[1],p===me()?[255,255,255]:PAL[p.c])}
-  festive(dt);cosy(dt);if(!busy()&&bear.nap&&bear.rest&&bear.love<=0)for(let k=0;k<3;k++){const t=(time*.28+k/3)%1,o=onScreen(bear.at[0]+t*.7,ground(...bear.at)+1.1+t*1.3,bear.at[1]);if(o)write(t<.5?'z':'Z',o[0],o[1],[190,220,235],Math.sin(t*Math.PI))}
+  festive(dt);cosy(dt);together(dt);if(!busy()&&bear.nap&&bear.rest&&bear.love<=0)for(let k=0;k<3;k++){const t=(time*.28+k/3)%1,o=onScreen(bear.at[0]+t*.7,ground(...bear.at)+1.1+t*1.3,bear.at[1]);if(o)write(t<.5?'z':'Z',o[0],o[1],[190,220,235],Math.sin(t*Math.PI))}
   if(!busy())for(const h of bear.hearts){const o=onScreen(bear.at[0]+h.x,ground(...bear.at)+1.9+h.t*.8,bear.at[1]);if(o)write('<3',o[0],o[1],[255,120,170],clamp(2-h.t,0,1))}
   let n=0;const put=(x,y,z,r,g,b,s)=>{if(n>=MAX)return;pp[n*3]=x;pp[n*3+1]=y;pp[n*3+2]=z;pc[n*3]=r;pc[n*3+1]=g;pc[n*3+2]=b;ps[n++]=s};
   for(const q of P){if(q.at>0)continue;const l=1-q.t/q.life;if(q.fire){let c=hot(l*1.05);if(q.tint){const m=clamp(1-Math.abs(l-.45)*2.4,0,1)*.8;c=c.map((v,i)=>lerp(v,q.tint[i],m))}put(q.x,q.y,q.z,c[0]*.13,c[1]*.13,c[2]*.13,q.s*(.35+l*.75))}
@@ -764,7 +798,7 @@ function chime(n){if(!ac||quiet)return;[0,2,4].forEach((k,i)=>{const S=[0,2,4,7,
 
 
 /* ---------- playing together ---------- */
-function send(){dirty=false;if(!room)return;room.presence({p:locals.map(p=>({i:p.i,n:p.n,c:p.c,h:p.h,k:p.k,x:+p.x.toFixed(2),z:+p.z.toFixed(2),a:+p.a.toFixed(2),s:p.s,j:p.j,b:p.sit,e:p.e,w:p.bl?1:0,g:p.hg}))}).catch(()=>{})}
+function send(){dirty=false;if(!room)return;room.presence({p:locals.map(p=>({i:p.i,n:p.n,c:p.c,h:p.h,k:p.k,x:+p.x.toFixed(2),z:+p.z.toFixed(2),a:+p.a.toFixed(2),s:p.s,j:p.j,b:p.sit,e:p.e,w:p.bl?1:0,g:p.hg,u:p.du}))}).catch(()=>{})}
 function sendG(){save();if(room)room.presence({b:G.b,rd:G.rd,m:G.m,v:G.v}).catch(()=>{});send()}
 setInterval(()=>{if(dirty)send()},80);
 const okId=i=>typeof i==='string'&&/^[a-z0-9]{8}$/.test(i),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
@@ -879,7 +913,7 @@ function hear(peers){                                       // everything here c
       if(!o||!okId(o.i)||locals.some(l=>l.i===o.i)||seen.size>=30||typeof o.n!=='string'||!int(o.c,0,5)||!int(o.h,0,3)||!int(o.k,0,4)||![o.x,o.z,o.a].every(Number.isFinite))continue;
       seen.add(o.i);const n=[...o.n.replace(/[\p{C}\p{Z}]+/gu,' ').trim()].slice(0,14).join('')||'Someone',x=clamp(o.x,-EDGE,EDGE),z=clamp(o.z,-EDGE,EDGE);let p=remotes.get(o.i);
       if(!p){p=mk(o.i,n,o.c,o.h,o.k,x,z);p.j=o.j;p.e=o.e;remotes.set(o.i,p);ch=true;if(enrol(o.i,n,o.c))grew=true}
-      p.far=!!e.far;p.n=n;p.c=o.c;p.h=o.h;p.k=o.k;p.tx=x;p.tz=z;p.ta=o.a%TAU;p.s=int(o.s,0,3)?o.s:0;p.sit=int(o.b,0,SEATS.length)?o.b:0;if(int(o.e,0,999)&&o.e!==p.e){p.e=o.e;happy(p)}p.bl=o.w===1&&p.sit>0;if(Array.isArray(o.g)&&int(o.g[0],0,999)&&okId(o.g[1])&&o.g[0]!==(p.hg?.[0]??0)){const was=p.hg||p.old;p.hg=o.g;if(was)hugged(p,o.g[1])}p.old=1;if(o.j!==p.j){p.j=o.j;if(!p.y&&!p.sit)p.vy=4.6}
+      p.far=!!e.far;p.n=n;p.c=o.c;p.h=o.h;p.k=o.k;p.tx=x;p.tz=z;p.ta=o.a%TAU;p.s=int(o.s,0,3)?o.s:0;p.sit=int(o.b,0,SEATS.length)?o.b:0;if(int(o.e,0,999)&&o.e!==p.e){p.e=o.e;happy(p)}p.bl=o.w===1&&p.sit>0;if(Array.isArray(o.g)&&int(o.g[0],0,999)&&okId(o.g[1])&&o.g[0]!==(p.hg?.[0]??0)){const was=p.hg||p.old;p.hg=o.g;if(was)hugged(p,o.g[1])}if(Array.isArray(o.u)&&int(o.u[0],0,999)&&int(o.u[1],1,15)&&(o.u[1]<7||o.u[1]>9)&&(o.u[2]===''||okId(o.u[2]))&&o.u[0]!==(p.du?.[0]??0)){const was=p.du||p.old;p.du=o.u.slice(0,3);if(was)enact(p)}p.old=1;if(o.j!==p.j){p.j=o.j;if(!p.y&&!p.sit)p.vy=4.6}
     }
     if(merge(q.b,q.rd,past,q.m,q.v)){ch=grew=true}
   }
@@ -906,7 +940,7 @@ function refresh(){roll();
   $('unf').hidden=!p||p.s!==2||p.toss||shut||over();
   $('go').disabled=!!p&&!over()&&(p.toss||shut||w>=PER);
   if(shut&&!over()&&$('letter').open)$('letter').close();
-  $('pet').hidden=!p||!p.nb||!!p.sit;$('pet').disabled=!!p&&p.toss;{const k=$('pet').hidden?nearby(p):'',q=k.startsWith('hug')&&people().find(q=>'hug'+q.i===k);$('act').hidden=!k;$('act').textContent=q?`Hug ${q.n}`:k==='blanket'?(p.bl||beside(p)?.bl?'Fold the blanket':'Share a blanket'):'Read the kind notes';$('sit').hidden=!p||!$('pet').hidden;$('sit').textContent=p&&(p.sit||p.want)?'Stand up':show&&!over()?'Sit and listen':'Sit down'}$('sit').disabled=!!p&&p.toss;$('jump').style.display=p?.sit?'none':'';
+  $('pet').hidden=!p||!p.nb||!!p.sit||/^(five|dance)/.test(nearby(p));$('pet').disabled=!!p&&p.toss;{const k=$('pet').hidden?nearby(p):'',q=k.startsWith('hug')&&people().find(q=>'hug'+q.i===k);$('act').hidden=!k;{const w=k.match(/^(five|dance)(.+)/),o=w&&people().find(q=>q.i===w[2]);if(o)$('act').dataset.t=(w[1]==='five'?'High five ':'Dance with ')+o.n;else $('act').dataset.t=''}$('tog').hidden=!p||people().length<2||!!show&&!over()||p.toss;$('act').textContent=$('act').dataset.t||(q?`Hug ${q.n}`:k==='blanket'?(p.bl||beside(p)?.bl?'Fold the blanket':'Share a blanket'):'Read the kind notes');$('sit').hidden=!p||!$('pet').hidden||/^(five|dance)/.test(k);$('sit').textContent=p&&(p.sit||p.want)?'Stand up':show&&!over()?'Sit and listen':'Sit down'}$('sit').disabled=!!p&&p.toss;$('jump').style.display=p?.sit?'none':'';
   $('add').hidden=!p||locals.length>7||over();$('swap').hidden=locals.length<2;if(p)$('swap').textContent='Playing: '+p.n;
   const all=`${n} ${n===1?'letter':'letters'}`,reading=show||!over()&&Object.keys(G.rd).length>0&&!shut;
   const s=over()?`Happy new year! ${all} went up with the old one.`:shut?'Everyone look up.':show?(show.i[0]==='P'?`A premonition for ${nameOf(show.i.slice(1))}.`:'The letters are being read.'):reading?'The letters are being read.':(p&&p.s===2?'Your letter is ready for the fire.':`${all} in the fire.`)+` Be back by ${back}.`;
@@ -998,10 +1032,12 @@ if(window.fireInvite){$('inv').hidden=$('linkbox').hidden=false;$('link').value=
     if(!done)try{await navigator.clipboard.writeText(url);done='Link copied'}catch{refresh();$('circ').showModal();$('link').focus();return}
     $('inv').textContent=done;setTimeout(()=>$('inv').textContent='Copy invite link',2000)}}
 const sit=p=>{if(!p||p.toss)return;if(p.sit||p.want){p.go=null;stand(p);refresh()}else sitDown(p)};$('sit').onclick=()=>sit(me());$('pet').onclick=()=>pet(me());$('act').onclick=()=>kindly(me());
+function openSoc(){const p=me();if(!p||$('tog').hidden)return;const q=pal(p),d=q?gap(p,q):1e9;$('sow').textContent=q?`${q.n} is closest${d>4?'. Walk up to them for cocoa and sparklers.':'.'}`:'';[...$('does').children].forEach((b,n)=>{const k=n+1;b.disabled=k<5&&d>DOES[k][1]});$('soc').showModal()}
+const doing=(box,k,t)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('soc').close();act2(me(),k)};$(box).append(b)};DOES.forEach((d,k)=>doing('does',k,d[0]));SAYS.forEach((t,k)=>doing('says',k+10,t));$('tog').onclick=openSoc;$('sox').onclick=()=>$('soc').close();
 const jump=p=>{if(p?.sit)return stand(p);if(p&&!p.y){p.vy=4.6;p.j=(p.j+1)%1000;send()}};$('jump').onclick=()=>jump(me());
 addEventListener('keydown',e=>{if(busy()||e.ctrlKey||e.metaKey||e.altKey)return;const b=e.target.closest?.('button');
   if(e.code.startsWith('Arrow'))e.preventDefault();keys[e.code]=true;
-  if(e.repeat||b&&/Enter|Space/.test(e.code))return;if(e.code==='Space'){e.preventDefault();jump(me())}if(e.code==='KeyE')sit(me());if(e.code==='KeyF')$('pet').hidden?kindly(me()):pet(me());if(e.code==='Enter'){e.preventDefault();if(!$('go').disabled)go()}});
+  if(e.repeat||b&&/Enter|Space/.test(e.code))return;if(e.code==='Space'){e.preventDefault();jump(me())}if(e.code==='KeyE')sit(me());if(e.code==='KeyG'){e.preventDefault();openSoc()}if(e.code==='KeyF')$('pet').hidden?kindly(me()):pet(me());if(e.code==='Enter'){e.preventDefault();if(!$('go').disabled)go()}});
 const letGo=()=>{for(const k in keys)keys[k]=false;stick.x=stick.y=0};
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',letGo);
 document.querySelectorAll('footer button,#tools button').forEach(b=>b.addEventListener('pointerup',()=>setTimeout(()=>b.blur())));
