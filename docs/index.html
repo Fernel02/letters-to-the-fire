@@ -270,7 +270,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(200,32,20),new THREE.ShaderMat
  float m=distance(v,normalize(vec3(-.55,.62,-.62)));c+=smoothstep(.044,.039,m)*vec3(.75,.85,.8)+vec3(.05,.09,.1)*exp(-m*9.);
  gl_FragColor=vec4(c,1.);}`}));scene.add(sky);
 {const n=700,p=new Float32Array(n*3),c=new Float32Array(n*3);for(let i=0;i<n;i++){const a=rnd()*TAU,y=.05+rnd()*.95,r=Math.sqrt(1-y*y),b=.25+rnd()**3*1.6;p.set([Math.cos(a)*r*190,y*190,Math.sin(a)*r*190],i*3);c.set([b*.85,b,b],i*3)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:1.9,sizeAttenuation:false,vertexColors:true,fog:false})))}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({depthWrite:false,size:1.9,sizeAttenuation:false,vertexColors:true,fog:false})))}
 
 // snow
 {const g=new THREE.PlaneGeometry(150,150,110,110);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,ground(p.getX(i),p.getZ(i)));g.computeVertexNormals();const m=mesh(g,new THREE.MeshLambertMaterial({color:col('#a3b8be')}),0,0,0);m.castShadow=false}
@@ -733,7 +733,7 @@ function step(dt){
 /* ---------- picture ---------- */
 let W=1,H=1,dpr=1,scale=1,rt,prev=null;
 const pcam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),gc=document.createElement('canvas'),gt=new THREE.CanvasTexture(gc);gt.generateMipmaps=false;gt.minFilter=gt.magFilter=THREE.LinearFilter;
-const post=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:null},g:{value:gt},res:{value:new THREE.Vector2()},cell:{value:new THREE.Vector2()},x:{value:null},xs:{value:new THREE.Vector2(1,1)}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+const post=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:null},z:{value:null},hasZ:{value:0},g:{value:gt},res:{value:new THREE.Vector2()},cell:{value:new THREE.Vector2()},x:{value:null},xs:{value:new THREE.Vector2(1,1)}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`varying vec2 u;uniform sampler2D t,g;uniform vec2 res,cell;
  vec3 aces(vec3 c){return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);}
  vec3 tone(vec3 c){c*=1.1;float m=max(c.r,max(c.g,c.b))+1e-4;return pow(mix(aces(c),c/m*aces(vec3(m)).r,.78),vec3(.4545));}   // bright light keeps its colour
@@ -741,12 +741,15 @@ const post=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{
  uniform sampler2D x;uniform vec2 xs;
  vec3 S(vec2 p){return tone(texture2D(t,p).rgb+glow(p));}
  float L(vec2 p){return dot(tone(texture2D(t,p,1.5).rgb),vec3(.3,.55,.15));}
+ uniform sampler2D z;uniform float hasZ;float D(vec2 p){return 26./(260.-texture2D(z,p).r*259.9);}   // how far away
  float ink(float k,vec2 f){return texture2D(g,vec2((mod(k,16.)+f.x)/16.,1.-(floor(k/16.)+1.-f.y)/14.)).r;}
  void main(){vec3 bg=vec3(.006,.022,.03);vec2 q=u-.5;float vig=1.-dot(q,q)*.4;
  vec2 big=cell*2.;vec4 w=texture2D(x,(floor(gl_FragCoord.xy/big)+.5)/xs);                    // words sit in the grid, two cells tall
  if(w.a>.002){gl_FragColor=vec4(mix(bg,w.rgb,ink(floor(w.a*255.+.5)-1.,fract(gl_FragCoord.xy/big))),1.);return;}
  vec2 id=floor(gl_FragCoord.xy/cell),f=fract(gl_FragCoord.xy/cell),d=cell/res,p=(id+.5)*d;
  vec3 c=(S(p+d*vec2(-.25,-.25))+S(p+d*vec2(.25,-.25))+S(p+d*vec2(-.25,.25))+S(p+d*vec2(.25,.25)))*.25;
+ // outlines: whatever lies just behind something nearer is dimmed, so things stand out from what is behind them
+ float o1=0.;if(hasZ>.5){float m=D(p),near=min(min(D(p-vec2(d.x,0.)),D(p+vec2(d.x,0.))),min(D(p+vec2(0.,d.y)),D(p-vec2(0.,d.y))));o1=smoothstep(.05,.16,(m-near)/near)*.5;c*=1.-o1;}
  float l=dot(c,vec3(.3,.55,.15)),mx=max(c.r,max(c.g,c.b));
  float gx=L(p+vec2(d.x,0.))-L(p-vec2(d.x,0.)),gy=L(p+vec2(0.,d.y))-L(p-vec2(0.,d.y));
  float n=fract(sin(dot(id,vec2(12.99,78.23)))*43758.5)-.5,v=clamp((mix(l,mx,.4)-.17)/.76,0.,1.),k=v<.012?0.:floor(clamp(pow(v,.86)*16.+n*.6,0.,15.));
@@ -765,10 +768,11 @@ function write(str,sx,sy,c,a=1){const l=[...str],x0=Math.round(sx/W*wc-l.length/
 const wrap=(t,m)=>{const L=[];let l='';for(let w of t.split(/\s+/)){while([...w].length>m){if(l){L.push(l);l=''}L.push([...w].slice(0,m).join(''));w=[...w].slice(m).join('')}if(l&&[...l,...w].length+1>m){L.push(l);l=w}else l=l?l+' '+w:w}if(l)L.push(l);return L};
 function layout(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);gl.setPixelRatio(dpr);gl.setSize(W,H,false);cam.aspect=W/H;
   const h=Math.round(clamp(H/80,8,13)*dpr);post.uniforms.cell.value.set(Math.max(4,Math.round(h*.58)),h);post.uniforms.res.value.set(gl.domElement.width,gl.domElement.height);
-  const k=scale,w=Math.max(64,Math.round(W*k)),q=Math.max(64,Math.round(H*k));rt?.dispose();
+  const k=scale,w=Math.max(64,Math.round(W*k)),q=Math.max(64,Math.round(H*k));rt?.depthTexture?.dispose();rt?.dispose();
   const hf=gl.capabilities.isWebGL2&&(gl.extensions.has('EXT_color_buffer_float')||gl.extensions.has('EXT_color_buffer_half_float'));
   rt=new THREE.WebGLRenderTarget(w,q,{type:hf?THREE.HalfFloatType:THREE.UnsignedByteType,generateMipmaps:gl.capabilities.isWebGL2,minFilter:gl.capabilities.isWebGL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
-  post.uniforms.t.value=rt.texture;
+  if(gl.capabilities.isWebGL2){rt.depthTexture=new THREE.DepthTexture(w,q,THREE.UnsignedIntType);rt.depthTexture.minFilter=rt.depthTexture.magFilter=THREE.NearestFilter}
+  post.uniforms.t.value=rt.texture;post.uniforms.z.value=rt.depthTexture;post.uniforms.hasZ.value=rt.depthTexture?1:0;
   const cv2=post.uniforms.cell.value;wc=Math.ceil(gl.domElement.width/cv2.x/2);wr=Math.ceil(gl.domElement.height/cv2.y/2);words2=new Uint8Array(wc*wr*4);wT?.dispose();wT=new THREE.DataTexture(words2,wc,wr,THREE.RGBAFormat);wT.minFilter=wT.magFilter=THREE.NearestFilter;post.uniforms.x.value=wT;post.uniforms.xs.value.set(wc,wr);pm.uniforms.px.value=q/(2*Math.tan(cam.fov*Math.PI/360));atlas()}
 const focus=V(0,1.2,4),look=V(0,1.2,0),tmp=V(0,0,0);
 const blocked=(x,y,z)=>solid.some(s=>{const t=(y-(s[4]??=ground(s[0],s[1])))/s[3];return t<1&&Math.hypot(x-s[0],z-s[1])<s[2]*(s[3]>2.6&&s[2]<1?1.9*(1-t):1)+.15});
