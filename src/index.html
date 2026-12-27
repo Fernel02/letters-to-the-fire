@@ -2,7 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Letters to the fire</title>
 <meta name="claude:search" content="A cozy multiplayer 3D game for New Year's Eve, drawn entirely in live coloured ASCII characters on black. Each player designs an avatar, walks through a snowy forest clearing, writes a letter and burns it in a big bonfire. Every letter sends out a burst of light and the fire grows, and the last one bursts into fireworks that spell the new year. Also a virtual campfire, burning ritual or party game.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02080b"><meta name="format-detection" content="telephone=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#e6f4ef;--dim:#a5c6c2;--deep:#04161c;--fire:#ff8a5c;--paper:#f7dfe0;--pen:#3b1522}
@@ -87,9 +88,51 @@ body.show :is(#tools,#menu,#help,h1){visibility:hidden}
 #menu{display:none}
 @media(min-width:760px){#tools{flex-direction:column;align-items:flex-start;right:auto;gap:2px}}
 @media(max-width:759px){#count{top:52px;font-size:15px}#menu{display:block;font-size:14px}#tools{flex-direction:column;align-items:flex-end;left:auto;right:10px;gap:2px}#tools:not(.open){display:none}}
+/* ---------- phones. Upright or on their side: thumbs at the bottom corners, countdown and menu on one line, dialogs as sheets that stay above the keyboard ---------- */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--vh:100dvh;--kb:0px}
+#shade{position:fixed;inset:0;z-index:2}header{z-index:3}
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input,textarea,#jl p,#nt,#sp{-webkit-user-select:text;user-select:text}
+button,label,summary,#stick{touch-action:manipulation}#stick{touch-action:none}button{white-space:nowrap}
+header{padding:calc(8px + var(--st)) calc(16px + var(--sr)) 8px calc(16px + var(--sl))}
+dialog{overscroll-behavior:contain}dialog h2:focus{outline:0}
+dialog .end{position:sticky;bottom:-12px;margin:10px -12px -12px!important;padding:6px 12px 10px;background:var(--bg);z-index:1}
+@media(max-width:759px),(max-height:500px){
+ h1{display:none}body:has(#join[open]) h1{display:block}
+ header{padding-top:calc(6px + var(--st));padding-left:calc(10px + var(--sl));padding-right:calc(10px + var(--sr));gap:8px}
+ #count{position:static;transform:none;margin-right:auto;top:auto;padding:8px 8px;font-size:14px;line-height:28px}#count b{font-size:20px}#count.last b{font-size:26px}
+ #menu{display:block;margin-left:auto;font-size:15px;min-width:92px}
+ #tools,#tools.open{top:calc(56px + var(--st));left:calc(10px + var(--sl));right:calc(10px + var(--sr));background:var(--bg);padding:6px;max-height:calc(100dvh - 66px - var(--st) - var(--sb));overflow:auto;pointer-events:auto;z-index:3}
+ #tools.open{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px}#tools:not(.open){display:none}
+ #tools button{min-height:50px;font-size:16px;text-align:left;background:#0b2026;padding:0 12px;overflow:hidden;text-overflow:ellipsis}
+ body:has(#tools.open) :is(footer,#stick){visibility:hidden}
+ dialog,#letter,#join{position:fixed;top:auto;bottom:calc(var(--kb) + 8px + var(--sb));margin:0 auto!important;width:min(480px,calc(100% - 16px - var(--sl) - var(--sr)))!important;max-height:calc(var(--vh) - 16px - var(--st) - var(--sb));padding:8px 10px!important;border-width:12px}
+ body.kb dialog{bottom:calc(var(--kb) + 4px);max-height:calc(var(--vh) - 8px - var(--st))}
+ dialog .end{bottom:-8px;margin:8px -10px -8px!important;padding:4px 10px 8px}dialog .end{flex-wrap:nowrap;gap:4px}dialog .end button{min-height:48px;flex:1 1 auto;padding:0 4px;font-size:clamp(12px,3.9vw,16px)}dialog{scroll-padding-bottom:64px}
+ h2{font-size:20px}#letter textarea{height:clamp(84px,20dvh,150px)}body.kb #letter textarea{height:clamp(84px,calc(var(--vh) - 190px),150px)}
+ #letter .opt{margin:0;min-height:44px;align-items:center;font-size:15px;line-height:1.3}#letter fieldset{margin:4px 0}#letter legend{color:var(--dim);font-size:14px;margin:0}
+ #jl .opt{min-height:44px}#jl summary{min-height:44px}
+ #join .pick label{height:44px}#join fieldset{margin:6px 0}#join legend,#join label[for]{margin-bottom:2px;font-size:15px}.pick{gap:2px}.pick span{font-size:14px;letter-spacing:-.02em}
+}
+@media(max-height:500px) and (min-width:560px){   /* on its side: the sheet takes one half, the avatar the other */
+ #join{margin:0 auto 0 calc(8px + var(--sl))!important;width:min(440px,56vw)!important}#letter{margin:0 calc(8px + var(--sr)) 0 auto!important;width:min(480px,58vw)!important}
+ #join h2{position:absolute;opacity:0;pointer-events:none}#join .pick label{height:42px}#join fieldset{margin:4px 0}#join legend{float:left;width:84px;height:42px;display:flex;align-items:center;font-size:13px;line-height:1.2}#join label[for]{float:left;width:84px;line-height:44px}#join input[type=text]{width:calc(100% - 84px)}#letter textarea,body.kb #letter textarea{height:76px}
+}
+@media(pointer:coarse){
+ #help{display:none}
+ #stick{width:136px;height:136px;left:calc(12px + var(--sl));bottom:calc(14px + var(--sb))}#stick i{left:43px;top:43px;width:50px;height:50px}
+ #stick::before{content:"   ^   \A\A<     >\A\A   v   ";font-size:22px;line-height:27px}
+ footer{padding:0 calc(10px + var(--sr)) calc(14px + var(--sb)) calc(156px + var(--sl));gap:6px;justify-items:end}
+ footer .row{gap:6px;justify-content:flex-end}footer button{min-height:50px;font-size:15px;padding:0 8px}
+ footer:has(:is(#pet,#act):not([hidden])) #jump{display:none}footer #jump{order:2}footer #go{order:3;font-size:17px;min-height:56px;padding:0 10px}
+ #status{font-size:14px;line-height:1.35;transition:opacity .6s;max-width:none}#status.rest{opacity:0}
+}
+@media(pointer:coarse) and (orientation:portrait){#status{position:absolute;left:10px;right:10px;bottom:calc(100% + 6px);width:fit-content;margin:0 auto;text-align:center}footer{min-height:calc(150px + var(--sb));align-content:end}}
+@media(pointer:coarse) and (max-width:359px){#stick{width:116px;height:116px}#stick i{left:33px;top:33px}#stick::before{line-height:23px}footer{padding-left:130px}footer #go{font-size:15px}footer button{font-size:14px;padding:0 5px}#count{font-size:12px}#count b{font-size:17px}.pick span{font-size:12px}#menu{font-size:14px;min-width:80px}}
 </style></head><body>
 <canvas id="cv" role="img" aria-label="3D snowy forest clearing with a bonfire, drawn in ASCII characters"></canvas>
 <header><h1>Letters to the fire</h1><p id="count" role="timer"><span id="cwhat"></span> <b id="cnum"></b></p><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share><button id="menu" aria-expanded="false" aria-controls="tools">Menu</button></header>
+<div id="shade" hidden></div>
 <nav id="tools" aria-label="Game">
  <button id="swap" hidden></button><button id="inv" hidden>Copy invite link</button><button id="wh">Who's here</button><button id="circle">About this fire</button><button id="jo">My journal</button><button id="no">Kind notes</button><button id="add" hidden>Add a friend here</button>
  <button id="snd" aria-pressed="false">Sound off</button>
@@ -103,26 +146,26 @@ body.show :is(#tools,#menu,#help,h1){visibility:hidden}
 <p id="nogl" hidden>This game needs WebGL to draw its 3D world, and this browser has it turned off. Try another browser or device.</p>
 
 <dialog id="join" aria-labelledby="jh"><form id="jf">
- <h2 id="jh">Come sit by the fire</h2>
+ <h2 id="jh" tabindex="-1">Come sit by the fire</h2>
  <p id="jp">Write down what you want to leave in the old year, then burn it. Come back before midnight, when the letters are read out by the fire.</p>
- <label for="nm">Your name</label><input id="nm" type="text" maxlength="14" autocomplete="off" required>
+ <label for="nm">Your name</label><input id="nm" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" required>
  <fieldset><legend>Scarf and hat colour</legend><div id="cols" class="pick"></div></fieldset>
  <fieldset><legend>Hat</legend><div id="hats" class="pick"></div></fieldset>
  <fieldset><legend>Skin</legend><div id="skins" class="pick"></div></fieldset>
- <div class="row"><button class="main">Join the fire</button></div>
+ <div class="row end"><button class="main">Join the fire</button></div>
 </form></dialog>
 
 <dialog id="letter" aria-labelledby="lh"><form id="lf">
  <h2 id="lh">Dear old year,</h2>
  <textarea id="tx" maxlength="240" aria-labelledby="lh" placeholder="What are you letting go of?" required></textarea>
  <span id="left">240 characters left</span>
- <label class="opt"><input type="checkbox" id="pub" checked><span>Read this out to everyone at the fire just before midnight. Untick it and your words never leave this device.</span></label>
+ <label class="opt"><input type="checkbox" id="pub" checked><span>Share it: read aloud before midnight. Untick to keep the words on this device.</span></label>
  <fieldset id="kind"><legend>After it burns</legend>
   <label class="opt"><input type="radio" name="kind" id="k0" value="0" checked><span>Let go. It is gone.</span></label>
   <label class="opt"><input type="radio" name="kind" id="k1" value="1"><span>Remember. Keep a copy in my private journal.</span></label></fieldset>
- <div id="mem" hidden><label for="mt">Title for your journal</label><input id="mt" type="text" maxlength="60" autocomplete="off">
+ <div id="mem" hidden><label for="mt">Title for your journal</label><input id="mt" type="text" enterkeyhint="done" maxlength="60" autocomplete="off">
   <label class="opt"><input type="checkbox" id="ma" checked><span>Bring it back to me next year</span></label></div>
- <div class="row"><button type="button" id="later">Later</button><button class="main">Fold the letter</button></div>
+ <div class="row end"><button type="button" id="later">Later</button><button class="main">Fold the letter</button></div>
 </form></dialog>
 
 <dialog id="circ" aria-labelledby="ch">
@@ -131,23 +174,23 @@ body.show :is(#tools,#menu,#help,h1){visibility:hidden}
  <p>You can close the page after burning a letter. Come back with the same link, on the same device and browser, and you and your letters will still be here.</p>
  <p id="net" style="margin-top:16px"></p>
  <div id="linkbox" hidden><label for="link">Invite link</label><input id="link" type="text" readonly></div>
- <div class="row" style="margin-top:14px"><button id="cx" class="main">Done</button></div>
+ <div class="row end"><button id="cx" class="main">Done</button></div>
 </dialog>
 
 <dialog id="who" aria-labelledby="whh"><h2 id="whh">Who's at this fire</h2>
  <p id="whp"></p><ul id="wl"></ul>
- <div class="row" style="margin-top:14px"><button id="wx" class="main">Close</button></div></dialog>
+ <div class="row end"><button id="wx" class="main">Close</button></div></dialog>
 
 <dialog id="jr" aria-labelledby="jrh"><h2 id="jrh">My journal</h2>
  <p id="jrp"></p><div id="jl"></div>
- <div class="row" style="margin-top:14px"><button id="jx" class="main">Close</button></div></dialog>
+ <div class="row end"><button id="jc" type="button">Save a copy</button><button id="jx" class="main">Close</button></div></dialog>
 
 <dialog id="notes" aria-labelledby="nh"><h2 id="nh">Kind notes</h2>
  <p>Little notes hang on the Christmas tree. Nobody's name is on them.</p>
  <p id="nt" aria-live="polite"></p>
- <form id="nf"><label for="nx">Leave a kind word for whoever comes next</label><input id="nx" type="text" maxlength="90" autocomplete="off">
- <div class="row" style="margin-top:14px"><button type="button" id="nn">Read another</button><button id="nb">Hang it up</button><button type="button" id="nc" class="main">Close</button></div></form></dialog>
-<dialog id="seer" aria-labelledby="sh"><h2 id="sh"></h2><p id="sp"></p><div class="row" style="margin-top:14px"><button id="sx" class="main">Close</button></div></dialog>
+ <form id="nf"><label for="nx">Leave a kind word for whoever comes next</label><input id="nx" type="text" enterkeyhint="done" maxlength="90" autocomplete="off">
+ <div class="row end"><button type="button" id="nn">Read another</button><button id="nb">Hang it up</button><button type="button" id="nc" class="main">Close</button></div></form></dialog>
+<dialog id="seer" aria-labelledby="sh"><h2 id="sh"></h2><p id="sp"></p><div class="row end"><button id="sx" class="main">Close</button></div></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -156,6 +199,7 @@ const $=i=>document.getElementById(i), R=Math.random, clamp=(v,a,b)=>v<a?a:v>b?b
 const turn=(a,b)=>{const d=(b-a)%TAU;return d>Math.PI?d-TAU:d<-Math.PI?d+TAU:d};
 const PAL=[[255,122,102],[255,209,102],[124,240,192],[124,200,255],[255,158,216],[216,242,122]], CN=['Coral','Gold','Mint','Sky','Pink','Lime'];
 const HATS=['Bobble','Cat','Bunny','Topper'], SKIN=['#ffe0c7','#eebd94','#c98d62','#935d3b','#5c3825'];
+const touch=matchMedia('(pointer: coarse)').matches;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // one midnight per fire: it travels in the invite link, so every time zone counts down to the same moment
 const MID=window.fireMidnight||(n=>+new Date(n.getFullYear()+1,0,1))(new Date()), YEAR=String(new Date(MID+13e8).getUTCFullYear());
@@ -630,9 +674,9 @@ const focus=V(0,1.2,4),look=V(0,1.2,0),tmp=V(0,0,0);
 const blocked=(x,y,z)=>solid.some(s=>{const t=(y-(s[4]??=ground(s[0],s[1])))/s[3];return t<1&&Math.hypot(x-s[0],z-s[1])<s[2]*(s[3]>2.6&&s[2]<1?1.9*(1-t):1)+.15});
 function openSide(p){let best=p.a,far=0;for(const o of[.5,-.5,.9,-.9,0,1.5,-1.5,2.2,-2.2,3.1]){let d=.8;const a=p.a+o,y=ground(p.x,p.z)+1.25;while(d<3.6&&!blocked(p.x+Math.sin(a)*d,y+d*.16,p.z+Math.cos(a)*d))d+=.2;if(d>far+.1){far=d;best=a}}return best}   // where the camera has room
 function shoot(dt){
-  const p=me(),roomy=W>=900,joining=$('join').open,writing=$('letter').open,k=ease(joining?4:7,dt);let yaw=view.yaw,pitch=view.pitch,dist=view.dist*(W<H?1.18:1),lift=.25,tx,ty,tz,ox=0,oy=0;
+  const p=me(),roomy=W>=900||W>H&&H<500,joining=$('join').open,writing=$('letter').open,k=ease(joining?4:7,dt);let yaw=view.yaw,pitch=view.pitch,dist=view.dist*(W<H?1.18:1),lift=.25,tx,ty,tz,ox=0,oy=0;
   if(joining&&prev){tx=prev.x;ty=ground(prev.x,prev.z)+.95;tz=prev.z;yaw=Math.atan2(prev.x,prev.z)+.12;pitch=.08;dist=roomy?3.6:4.4;lift=0;if(roomy)ox=-.17;else oy=.29}
-  else if(p){tx=p.x;ty=ground(p.x,p.z)+1.25+p.y*.3+p.sk*.25;tz=p.z;lift=1.15;if(writing){lift=.25;dist=3.4;pitch=.16;yaw=p.side??p.a;if(roomy)ox=.17;else oy=.25}
+  else if(p){tx=p.x;ty=ground(p.x,p.z)+1.25+p.y*.3+p.sk*.25;tz=p.z;lift=1.15;if(touch&&W<H)oy=.07;if(writing){lift=.25;dist=3.4;pitch=.16;yaw=p.side??p.a;if(roomy)ox=.17;else oy=.25}
     const eve=!over()&&left()<12&&!busy(),stir=p.sp>.4||view.drag||view.held;p.idle=stir?0:(p.idle||0)+dt;
     if(!writing&&!view.held&&finT<=1&&!eve&&(p.burnT>0||p.toss||p.idle>(show?1:5)&&(p.sit||show&&Math.hypot(p.x,p.z)<7))){const rit=p.burnT>0||p.toss,f=Math.atan2(p.x,p.z)+(rit?.62:.2);view.yaw+=turn(view.yaw,f)*ease(rit?2:.8,dt);view.pitch=lerp(view.pitch,rit?.12:.07,ease(1.2,dt));dist=(rit?4.6:6.4)*(W<H?1.2:1);lift=rit?.75:1.25}   // the view settles on the fire
     if(p.gz>0&&!view.held&&!eve)view.yaw+=turn(view.yaw,Math.atan2(p.x,p.z)+.35)*ease(1.2,dt);
@@ -671,7 +715,7 @@ function draw(dt){
     const gone=clamp((f.t-HOLD-.4)/(BURN-HOLD-.5)*(f.words.length+1.2)-(f.words.length-1-i),0,1);write([...l].map((h,k)=>hsh(k,i+3)<gone?(hsh(k,i+3)<gone-.25?' ':'*'):h).join(''),clamp(o[0],l.length*W/wc/2+8,W-l.length*W/wc/2-8),clamp(o[1],150,H*.5)+(i-f.words.length/2)*lh,[255,lerp(236,130,gone),lerp(200,50,gone)],a*(.8+.2*Math.sin(time*9+i)))})}
   if(show&&!busy()){   // the letter or premonition being read, written across the sky
     const L=wrap(show.l,Math.min(38,wc-4)),lh=H/wr,t=(performance.now()-show.t)/1000,a=clamp(Math.min(t*1.2,(show.end-Date.now())/700),0,1),w=Math.max([...show.h].length,...L.map(l=>[...l].length))+4;
-    const y0=(W<760?118:96)+lh/2,x0=Math.round(wc/2-w/2);
+    const y0=(W<760||H<500?84+inset:96)+lh/2,x0=Math.round(wc/2-w/2);
     for(let v=0;v<L.length+4;v++)for(let u=0;u<w;u++){const y=wr-1-(Math.floor(y0/H*wr)-1+v),x=x0+u;if(x<0||x>=wc||y<0||y>=wr)continue;const q=(y*wc+x)*4;words2[q]=words2[q+1]=words2[q+2]=0;words2[q+3]=slotOf(' ')+1}
     let left=calm?1e9:t*45;write(show.h,W/2,y0,show.c,a);L.forEach((l,i)=>{const c=[...l],x=W/2;if(left>0)write(c.map((h,k)=>k<left?h:' ').join(''),x,y0+(i+2)*lh,[255,244,230],a);left-=c.length})}
   wT.needsUpdate=true;
@@ -687,7 +731,7 @@ let ac=null,out,noise,quiet=true,windG=null,owlT=9;
 function sound(on){if(on&&!ac){try{ac=new AudioContext();out=ac.createGain();const lim=ac.createDynamicsCompressor();lim.threshold.value=-14;out.connect(lim).connect(ac.destination);score();noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
     const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;f.frequency.value=260;g.gain.value=.05;s.connect(f).connect(g).connect(out);s.start();
     const w=ac.createBufferSource(),b=ac.createBiquadFilter();windG=ac.createGain();windG.gain.value=.01;w.buffer=noise;w.loop=true;w.playbackRate.value=.6;b.type='bandpass';b.frequency.value=430;b.Q.value=1.6;w.connect(b).connect(windG).connect(out);w.start()}catch{return}}
-  quiet=!on;if(ac){ac.resume().catch(()=>{});out.gain.setTargetAtTime(on?.8:0,ac.currentTime,.05)}
+  quiet=!on;if(on&&!sound.said){sound.said=1;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch{}}if(ac){ac.resume().catch(()=>{});out.gain.setTargetAtTime(on?.8:0,ac.currentTime,.05)}
   $('snd').textContent=on?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',on)}
 // the score is worked out from the clock, so every page plays the same bar and midnight is always a downbeat.
 // Four-second bars. A sparse music box all evening; bass, runs and a pulse join as `rise` grows; a breath of silence; then the big chord.
@@ -852,6 +896,7 @@ async function connect(){
 }
 
 /* ---------- controls ---------- */
+let hintT=0;
 const busy=()=>!!document.querySelector('dialog[open]');
 function names(a){return a.length<3?a.join(' and '):a.slice(0,2).join(', ')+` and ${a.length-2} more`}
 function refresh(){roll();
@@ -863,7 +908,7 @@ function refresh(){roll();
   $('add').hidden=!p||locals.length>7||over();$('swap').hidden=locals.length<2;if(p)$('swap').textContent='Playing: '+p.n;
   const all=`${n} ${n===1?'letter':'letters'}`,reading=show||!over()&&Object.keys(G.rd).length>0&&!shut;
   const s=over()?`Happy new year! ${all} went up with the old one.`:shut?'Everyone look up.':show?(show.i[0]==='P'?`A premonition for ${nameOf(show.i.slice(1))}.`:'The letters are being read.'):reading?'The letters are being read.':(p&&p.s===2?'Your letter is ready for the fire.':`${all} in the fire.`)+` Be back by ${back}.`;
-  if($('status').textContent!==s)$('status').textContent=s;
+  const say=touch&&p&&!over()&&!show&&p.s!==2&&Date.now()<hintT?'Drag the @ to walk. Drag the snow to look around.':s;if($('status').textContent!==say){$('status').textContent=say;$('status').classList.remove('rest');clearTimeout(refresh.t);if(touch)refresh.t=setTimeout(()=>{if(me())$('status').classList.add('rest')},9000)}
   $('net').textContent=online?`You're online. Anyone who opens ${window.fireInvite?'your invite link':'this page'} joins the same fire. ${people().length} here now.`:'Playing on this screen only. Use "Add a friend here" to take turns.';
   $('when').textContent=`Midnight at this fire: ${at(MID)}, your time. Be back by ${back}. Just before midnight the letters are read out in a random order, and everyone gets a premonition for ${YEAR}.`;save();
 }
@@ -873,11 +918,11 @@ const pickOf=n=>+(document.querySelector(`[name=${n}]:checked`)?.value||0);
 let picked=false;$('cols').onchange=()=>picked=true;
 function freeColour(){if(picked)return;const used=new Set(people().map(p=>p.c)),c=[0,1,2,3,4,5].findIndex(i=>!used.has(i));$('col'+(c<0?R()*6|0:c)).checked=true}
 function openJoin(){const more=locals.length>0;$('jh').textContent=more?'Who else is here?':'Come sit by the fire';$('jp').textContent=more?'They share this screen and take their turn after you.':'Write down what you want to leave in the old year, then burn it. Come back before midnight, when the letters are read out by the fire.';
-  $('nm').value='';picked=false;freeColour();$('hat'+(R()*4|0)).checked=true;$('join').showModal();if(matchMedia('(pointer:fine)').matches)$('nm').focus()}
+  $('nm').value='';picked=false;freeColour();$('hat'+(R()*4|0)).checked=true;$('join').showModal();(touch?$('jh'):$('nm')).focus()}
 $('jf').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim();if(!n){$('nm').value='';return}
   let x=0,z=0,best=-1;for(let k=0;k<30;k++){const a=R()*TAU,r=4+R()*.9,q=[Math.sin(a)*r,Math.cos(a)*r],d=Math.min(9,...people().map(p=>Math.hypot(p.x-q[0],p.z-q[1])));if(d>best){best=d;[x,z]=q}}   // the emptiest spot
   locals.push(mk(uid(),n,pickOf('col'),pickOf('hat'),pickOf('skin'),x,z));
-  if(locals.length===1)sound(true);if(!me()||mine(me().i)||locals.length===1){act=locals.length-1;view.yaw=Math.atan2(x,z)+(W<H?.3:.55);view.pitch=.2}$('join').close();{const p=locals.at(-1);enrol(p.i,p.n,p.c)}sendG();refresh()};
+  if(locals.length===1){sound(true);hintT=Date.now()+9000;setTimeout(refresh,9100)}if(!me()||mine(me().i)||locals.length===1){act=locals.length-1;view.yaw=Math.atan2(x,z)+(W<H?.3:.55);view.pitch=.2}$('join').close();{const p=locals.at(-1);enrol(p.i,p.n,p.c)}sendG();refresh()};
 function openLetter(){const p=me();p.s=1;p.go=null;p.want=p.paw=p.gat=0;p.side=openSide(p);$('tx').value=p.draft;$('pub').checked=p.pub;{const m=p.mem||{};$('k1').checked=!!m.on;$('k0').checked=!m.on;$('mem').hidden=!m.on;$('mt').value=m.t||'';$('ma').checked=m.y!==false}count();$('letter').showModal();$('tx').focus();send()}
 const count=()=>$('left').textContent=`${240-$('tx').value.length} characters left`;
 $('tx').oninput=()=>{count();me().draft=$('tx').value};$('pub').onchange=()=>me().pub=$('pub').checked;
@@ -889,28 +934,45 @@ $('lf').onsubmit=e=>{e.preventDefault();const p=me();if(!$('tx').value.trim()){$
 function go(){const p=me();if(!p)return openJoin();
   if(over()){$('sh').textContent=`${p.n}, your ${YEAR}`;$('sp').textContent=premonition(p.i);$('seer').showModal();return}
   if(mine(p.i)>=PER||p.toss||slotNow()<1)return;if(p.s===2){p.want=p.paw=p.gat=0;p.toss=true;view.held=false;if(p.sit)stand(p);const r=Math.hypot(p.x,p.z)||1;p.up=null;if(r>2.75)route(p,[p.x/r*2.62,p.z/r*2.62]);p.gat=0;refresh()}else openLetter()}
-$('menu').onclick=()=>$('menu').setAttribute('aria-expanded',$('tools').classList.toggle('open'));$('go').onclick=go;$('add').onclick=openJoin;$('circle').onclick=()=>{refresh();$('circ').showModal()};$('cx').onclick=()=>$('circ').close();
+const menu=on=>{$('tools').classList.toggle('open',on);$('menu').setAttribute('aria-expanded',on);$('menu').textContent=on?'Close':'Menu';$('shade').hidden=!on};
+$('menu').onclick=()=>menu(!$('tools').classList.contains('open'));$('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='snd'&&b.id!=='inv')menu(false)});
+$('shade').onclick=()=>menu(false);   // takes the tap, so nothing underneath does
+// tapping beside a dialog closes it, except the one being written in
+document.querySelectorAll('dialog:not(#join,#letter)').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const q=d.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)d.close()}}));
+// keep sheets above the on-screen keyboard: neither iPhone nor Android moves fixed things for it
+const view2=window.visualViewport;let inset=0;
+function fit(){if(!view2)return;const zoomed=view2.scale>1.05,h=zoomed?innerHeight:view2.height,kb=zoomed?0:Math.max(0,innerHeight-view2.height-view2.offsetTop),e=document.documentElement.style;e.setProperty('--vh',h+'px');e.setProperty('--kb',kb+'px');document.body.classList.toggle('kb',!zoomed&&innerHeight-h>140)}
+if(touch&&view2){view2.addEventListener('resize',fit);view2.addEventListener('scroll',fit);fit();addEventListener('focusout',()=>setTimeout(()=>{if(!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))scrollTo(0,0)},60))}
+const notch=()=>{const e=document.createElement('i');e.style.cssText='position:fixed;height:env(safe-area-inset-top,0px)';document.body.append(e);inset=e.offsetHeight;e.remove()};notch();addEventListener('resize',notch);
+// the screen stays awake from the gathering until the lanterns are up
+let lock=null,asked=false;async function awake(){const want=!!me()&&document.visibilityState==='visible'&&left()<readFor()+180&&left()>-180;if(want&&!lock&&!asked&&navigator.wakeLock){asked=true;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}catch{}asked=false}else if(!want&&lock)lock.release().catch(()=>{})}
+setInterval(awake,5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){awake();if(ac&&!quiet)ac.resume().catch(()=>{})}else save()});
+addEventListener('pointerup',()=>{if(ac&&!quiet&&ac.state!=='running')ac.resume().catch(()=>{})});   // iPhones pause sound after a call or a locked screen
+$('go').onclick=go;$('add').onclick=openJoin;$('circle').onclick=()=>{refresh();$('circ').showModal()};$('cx').onclick=()=>$('circ').close();
 $('sx').onclick=()=>$('seer').close();
 // ---------- the journal: letters marked Remember, kept in this browser only and never sent anywhere
 let noted=0;const JK='fire-journal',YEARMS=365*864e5;
 const journal=()=>{try{const a=JSON.parse(localStorage.getItem(JK));return Array.isArray(a)?a.filter(e=>e&&typeof e.at==='number'&&typeof e.text==='string'):[]}catch{return[]}};
 const keep=a=>{try{localStorage.setItem(JK,JSON.stringify(a));return true}catch{return false}};
 const due=e=>e.again&&Date.now()>(e.seen||e.at)+YEARMS-10*864e5;       // ten days early, so a letter from New Year's Eve is back for the next one
-function remember(p,id){const a=journal();a.unshift({id:(window.fireCode||'')+id,at:Date.now(),who:p.n,title:p.mem.t||[...p.draft].slice(0,40).join(''),text:p.draft,note:'',again:p.mem.y});if(!keep(a))alert('This browser would not save the letter to your journal.');shelf()}
+function remember(p,id){navigator.storage?.persist?.().catch(()=>{});const a=journal();a.unshift({id:(window.fireCode||'')+id,at:Date.now(),who:p.n,title:p.mem.t||[...p.draft].slice(0,40).join(''),text:p.draft,note:'',again:p.mem.y});if(!keep(a))alert('This browser would not save the letter to your journal.');shelf()}
 function shelf(){const n=journal().filter(due).length;$('jo').textContent=n?`My journal (${n} to revisit)`:'My journal'}
 // a page cannot ring a year from now, but a calendar can
 function calendar(e){const d=new Date(e.at);d.setFullYear(d.getFullYear()+1);const z=v=>String(v).padStart(2,'0'),day=`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}`,esc=t=>t.replace(/[\\;,]/g,'\\$&').replace(/\r?\n/g,' '),
   t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Letters to the fire//EN','BEGIN:VEVENT',`UID:${hash(e.id).toString(36)}-${e.at.toString(36)}@letters-to-the-fire`,`DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,'')}`,`DTSTART:${day}T180000`,`DTEND:${day}T183000`,'SUMMARY:A letter to revisit','DESCRIPTION:'+esc('Open your journal in Letters to the fire, on the device you wrote it on: '+location.href.split('#')[0]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:A letter to revisit','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'),
-  a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.href=u;a.download='letter-to-revisit.ics';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  _=hand(t,'letter-to-revisit.ics','text/calendar')}
+async function hand(t,name,type){const f=new File([t],name,{type});if(touch&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+const copyOut=()=>hand(journal().map(e=>[new Date(e.at).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'})+(e.who?', '+e.who:''),e.title,'',e.text,...(e.note?['','What I thought later: '+e.note]:[])].join('\n')).join('\n\n----------\n\n'),'my-letters.txt','text/plain');
 function openJournal(){const a=journal(),el=(t,x,o)=>{const e=document.createElement(t);if(x)e.textContent=x;return Object.assign(e,o)},set=(id,ch)=>{const b=journal(),e=b.find(e=>e.id===id);if(e){Object.assign(e,ch);keep(b);shelf()}};
-  $('jrp').textContent=a.length?'Kept in this browser only. Nobody else at the fire can see it, but anyone who uses this device can.':'Nothing here yet. When you write a letter, choose Remember and a copy stays here after it burns.';
-  $('jl').replaceChildren(...a.map(e=>{const d=el('details'),s=el('summary',e.title||'A letter'),day=new Date(e.at).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'});if(due(e)){d.className='due';d.open=true;s.append(el('small','A year has passed. Is it still true?'))}s.append(el('small',`${day}, ${e.who||'Someone'}`));
+  $('jrp').textContent=a.length?'Kept in this browser only. Nobody else at the fire can see it, but anyone who uses this device can. Phones, iPhones above all, may clear a site you have not opened for a while, so save a copy of what matters.':'Nothing here yet. When you write a letter, choose Remember and a copy stays here after it burns.';
+  $('jc').hidden=!a.length;$('jl').replaceChildren(...a.map(e=>{const d=el('details'),s=el('summary',e.title||'A letter'),day=new Date(e.at).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'});if(due(e)){d.className='due';d.open=true;s.append(el('small','A year has passed. Is it still true?'))}s.append(el('small',`${day}, ${e.who||'Someone'}`));
     const id='jn'+e.id,l=el('label','What I think now, just for me',{htmlFor:id}),t=el('textarea','',{id,maxLength:600,value:e.note||''});t.oninput=()=>set(e.id,{note:t.value});
     const o=el('label','',{className:'opt'}),c=el('input','',{type:'checkbox',checked:!!e.again});c.onchange=()=>set(e.id,{again:c.checked});o.append(c,el('span','Bring it back next year'));
     const w=el('div','',{className:'row'}),cal=el('button','Add to calendar',{type:'button',onclick:()=>calendar(e)}),x=el('button','Delete',{type:'button'});x.onclick=()=>{if(x.dataset.sure){keep(journal().filter(q=>q.id!==e.id));shelf();openJournal()}else{x.dataset.sure=1;x.textContent='Really delete?';setTimeout(()=>{delete x.dataset.sure;x.textContent='Delete'},4000)}};
     w.append(cal,x);d.append(s,el('p',e.text),l,t,o,w);if(due(e))d.dataset.due=e.id;return d}));
   if(!$('jr').open)$('jr').showModal()}
-$('jo').onclick=openJournal;$('jx').onclick=()=>$('jr').close();$('jr').addEventListener('close',()=>{for(const d of $('jl').querySelectorAll('[data-due]')){const b=journal(),e=b.find(e=>e.id===d.dataset.due);if(e){e.seen=Date.now();keep(b)}}shelf()});shelf();
+$('jo').onclick=openJournal;$('jc').onclick=copyOut;$('jx').onclick=()=>$('jr').close();$('jr').addEventListener('close',()=>{for(const d of $('jl').querySelectorAll('[data-due]')){const b=journal(),e=b.find(e=>e.id===d.dataset.due);if(e){e.seen=Date.now();keep(b)}}shelf()});shelf();
 // ---------- who is here, and who has been
 function roll(){const here=new Set(people().map(p=>p.i)),own=new Set(locals.map(p=>p.i)),all=[...G.v].sort((a,b)=>here.has(b[0])-here.has(a[0]));$('wh').textContent=`Who's here (${here.size})`;if(!$('who').open)return;
   $('whp').textContent=`${here.size} here now, ${all.length} joined in total. Everyone keeps their own ID, even after they leave.`;
