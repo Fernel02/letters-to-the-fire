@@ -1,6 +1,6 @@
 // Multiplayer for the standalone site. Everyone whose link has the same #fire-code meets in one room.
 // Browsers find each other through public Nostr relays (messages there are encrypted), then talk directly over WebRTC.
-import {joinRoom} from 'trystero'
+import {joinRoom, getRelaySockets} from 'trystero'
 // The link also carries the fire's midnight (minutes since 1970, base 36), so friends in other time zones share one countdown.
 const CODE = /^#fire-([a-z0-9]{6,32})(?:-([a-z0-9]{4,7}))?$/, abc = 'abcdefghjkmnpqrstuvwxyz23456789', DAY = 864e5
 const midnight = m => { const t = parseInt(m?.[2], 36) * 6e4; return Math.abs(t - Date.now()) < 800 * DAY ? t : 0 }
@@ -22,10 +22,28 @@ addEventListener('hashchange', () => { if (location.hash !== here) location.relo
 window.fireCode = code
 window.fireMidnight = midnight(hit)
 window.fireInvite = location.href
+// a short name two people can compare to be sure they are at the same fire
+window.fireName = code.slice(0, 5).toUpperCase()
+// moves to a friend's fire, given the link they sent; false if there is no fire in it, 'same' if it is this one
+window.fireGo = text => {
+  const m = text.match(/#fire-[a-z0-9]{6,32}(?:-[a-z0-9]{4,7})?/)?.[0]
+  if (!m || !CODE.test(m)) return false
+  if (m.match(CODE)[1] === code) return 'same'
+  location.hash = m                                       // hashchange reloads the page there
+  return true
+}
+const began = Date.now()
+let blocked = 0
+// what stands between this page and the others: 'ok', 'wait', 'relays' (cannot reach any meeting server) or 'blocked' (found someone, but no direct path)
+window.fireNet = () => {
+  const up = Object.values(getRelaySockets()).filter(s => s?.readyState === 1).length
+  return {up, state: Date.now() - blocked < 12e4 ? 'blocked' : up ? 'ok' : Date.now() - began < 12e3 ? 'wait' : 'relays'}
+}
 
 const open = () => {
   const relays = window.fireRelays                        // only set by tests
-  const room = joinRoom({appId: 'letters-to-the-fire', password: code, ...(relays && {relayConfig: {urls: relays}})}, code)
+  const room = joinRoom({appId: 'letters-to-the-fire', password: code, relayConfig: relays ? {urls: relays} : {redundancy: 14}}, code)   // the default is 5, always the same ones: too few when some are down
+  room.onError(e => { if (e.code === 'peer-connect-failed' || e.code === 'handshake-failed') blocked = Date.now() })
   const say = room.makeAction('here'), others = new Map(), heard = new Set()
   let mine = {}, queued = 0
   const tell = () => {
@@ -38,7 +56,7 @@ const open = () => {
     })
   }
   const send = (what, target) => say.send(what, target && {target}).catch(() => {})
-  room.onPeerJoin(({peerId}) => { others.set(peerId, {}); send(mine, peerId); tell() })
+  room.onPeerJoin(({peerId}) => { blocked = 0; others.set(peerId, {}); send(mine, peerId); tell() })
   room.onPeerLeave(({peerId}) => { others.delete(peerId); tell() })
   say.onMessage((data, {peerId}) => {
     if (!data || typeof data !== 'object' || Array.isArray(data) || JSON.stringify(data).length > 90000) return
