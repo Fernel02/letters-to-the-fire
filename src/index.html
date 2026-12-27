@@ -733,7 +733,7 @@ function enrol(i,n,c){if(G.v.length>=MAXV||G.v.some(q=>q[0]===i))return false;G.
 function merge(b,rd,quietly,m,v){let ch=false;
   if(Array.isArray(v))for(const z of v.slice(0,MAXV))if(Array.isArray(z)&&okId(z[0])&&typeof z[1]==='string'&&int(z[2],0,5)&&enrol(z[0],tidy(z[1],14)||'Someone',z[2]))ch=true;
   if(Array.isArray(m))for(const z of m.slice(0,MAXN))if(okN(z)&&G.m.length<MAXN&&!G.m.some(q=>q[0]===z[0])){const t=tidy(z[1],90);if(t){G.m=[...G.m,[z[0],t]];ch=true;tags()}}
-  if(Array.isArray(b))for(const z of b.slice(0,MAXL))if(okL(z)&&G.b.length<MAXL&&!G.b.some(q=>q[0]===z[0])){G.b=[...G.b,[z[0],z[1],tidy(z[2],14)||'Someone',tidy(z[3],240)]];ch=true;if(quietly){landed.add(z[0]);lights()}else toss(z[0],z[1])}
+  if(Array.isArray(b))for(const z of b.slice(0,MAXL))if(okL(z)&&G.b.length<MAXL&&!G.b.some(q=>q[0]===z[0])){G.b=[...G.b,[z[0],z[1],tidy(z[2],14)||'Someone',tidy(z[3],240)]];ch=true;enrol(z[0].slice(0,8),tidy(z[2],14)||'Someone',z[1]);if(quietly){landed.add(z[0]);lights()}else toss(z[0],z[1])}
   if(rd&&typeof rd==='object')for(const k of Object.keys(rd).slice(0,MAXS))if(/^\d{1,3}$/.test(k)&&+k<=MAXS&&okR(rd[k])&&G.rd[k]!==rd[k]&&(!G.rd[k]||rank(rd[k])<rank(G.rd[k]))){G.rd[k]=rd[k];ch=true}
   return ch}
 const KEY='fire:'+(window.fireCode||'here');
