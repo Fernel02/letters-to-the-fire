@@ -124,7 +124,7 @@ dialog .end{position:sticky;bottom:-12px;margin:10px -12px -12px!important;paddi
  #stick::before{content:"   ^   \A\A<     >\A\A   v   ";font-size:22px;line-height:27px}
  footer{padding:0 calc(10px + var(--sr)) calc(14px + var(--sb)) calc(156px + var(--sl));gap:6px;justify-items:end}
  footer .row{gap:6px;justify-content:flex-end}footer button{min-height:50px;font-size:15px;padding:0 8px}
- footer:has(:is(#pet,#act):not([hidden])) #jump{display:none}footer #jump{order:2}footer #go{order:3;font-size:17px;min-height:56px;padding:0 10px}
+ footer:has(:is(#pet,#act,#unf):not([hidden])) #jump{display:none}footer #jump,footer #unf{order:2}footer #go{order:3;font-size:17px;min-height:56px;padding:0 10px}
  #status{font-size:14px;line-height:1.35;transition:opacity .6s;max-width:none}#status.rest{opacity:0}
 }
 @media(pointer:coarse) and (orientation:portrait){#status{position:absolute;left:10px;right:10px;bottom:calc(100% + 6px);width:fit-content;margin:0 auto;text-align:center}footer{min-height:calc(150px + var(--sb));align-content:end}}
@@ -139,7 +139,7 @@ dialog .end{position:sticky;bottom:-12px;margin:10px -12px -12px!important;paddi
 </nav>
 <footer id="bar">
  <p id="status" aria-live="polite">Walking up to the clearing...</p>
- <div class="row"><button id="jump">Jump</button><button id="sit" hidden>Sit down</button><button id="pet" hidden>Pet the bear</button><button id="act" hidden></button><button id="go" class="main">Join the fire</button></div>
+ <div class="row"><button id="jump">Jump</button><button id="sit" hidden>Sit down</button><button id="pet" hidden>Pet the bear</button><button id="act" hidden></button><button id="unf" hidden>Unfold and edit</button><button id="go" class="main">Join the fire</button></div>
  <p id="help">WASD or arrows walk, shift runs, space jumps, E sits, F pets, hugs or shares, drag looks around, scroll zooms, enter writes and burns.</p>
 </footer>
 <div id="stick" aria-hidden="true"><i></i></div>
@@ -901,7 +901,8 @@ const busy=()=>!!document.querySelector('dialog[open]');
 function names(a){return a.length<3?a.join(' and '):a.slice(0,2).join(', ')+` and ${a.length-2} more`}
 function refresh(){roll();
   const p=me(),n=landed.size,w=p?mine(p.i):0,shut=slotNow()<1,at=o=>new Date(o).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),back=at(Math.floor(readAt()/3e5)*3e5-3e5);
-  $('go').textContent=!p?'Join the fire':over()?`See my ${YEAR}`:p.s===2?(p.toss?'On the way...':'Throw it in the fire'):w>=PER?'All your letters are in':w?'Write another letter':'Write a letter';
+  $('go').textContent=!p?'Join the fire':over()?`See my ${YEAR}`:p.s===2?(p.toss?'On the way...':(touch?'Throw it in':'Throw it in the fire')):w>=PER?(touch?'All letters in':'All your letters are in'):w?(touch?'Write another':'Write another letter'):'Write a letter';
+  $('unf').hidden=!p||p.s!==2||p.toss||shut||over();
   $('go').disabled=!!p&&!over()&&(p.toss||shut||w>=PER);
   if(shut&&!over()&&$('letter').open)$('letter').close();
   $('pet').hidden=!p||!p.nb||!!p.sit;$('pet').disabled=!!p&&p.toss;{const k=$('pet').hidden?nearby(p):'',q=k.startsWith('hug')&&people().find(q=>'hug'+q.i===k);$('act').hidden=!k;$('act').textContent=q?`Hug ${q.n}`:k==='blanket'?(p.bl||beside(p)?.bl?'Fold the blanket':'Share a blanket'):'Read the kind notes';$('sit').hidden=!p||!$('pet').hidden;$('sit').textContent=p&&(p.sit||p.want)?'Stand up':show&&!over()?'Sit and listen':'Sit down'}$('sit').disabled=!!p&&p.toss;$('jump').style.display=p?.sit?'none':'';
@@ -948,7 +949,7 @@ const notch=()=>{const e=document.createElement('i');e.style.cssText='position:f
 let lock=null,asked=false;async function awake(){const want=!!me()&&document.visibilityState==='visible'&&left()<readFor()+180&&left()>-180;if(want&&!lock&&!asked&&navigator.wakeLock){asked=true;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}catch{}asked=false}else if(!want&&lock)lock.release().catch(()=>{})}
 setInterval(awake,5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){awake();if(ac&&!quiet)ac.resume().catch(()=>{})}else save()});
 addEventListener('pointerup',()=>{if(ac&&!quiet&&ac.state!=='running')ac.resume().catch(()=>{})});   // iPhones pause sound after a call or a locked screen
-$('go').onclick=go;$('add').onclick=openJoin;$('circle').onclick=()=>{refresh();$('circ').showModal()};$('cx').onclick=()=>$('circ').close();
+$('go').onclick=go;$('unf').onclick=()=>{const p=me();if(p?.s===2&&!p.toss&&slotNow()>=1)openLetter()};$('add').onclick=openJoin;$('circle').onclick=()=>{refresh();$('circ').showModal()};$('cx').onclick=()=>$('circ').close();
 $('sx').onclick=()=>$('seer').close();
 // ---------- the journal: letters marked Remember, kept in this browser only and never sent anywhere
 let noted=0;const JK='fire-journal',YEARMS=365*864e5;
