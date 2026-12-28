@@ -132,13 +132,28 @@ dialog .end{position:sticky;bottom:-12px;margin:10px -12px -12px!important;paddi
 }
 @media(pointer:coarse) and (orientation:portrait){#status{position:absolute;left:10px;right:10px;bottom:calc(100% + 6px);width:fit-content;margin:0 auto;text-align:center}footer{min-height:calc(150px + var(--sb));align-content:end}}
 @media(pointer:coarse) and (max-width:359px){#stick{width:116px;height:116px}#stick i{left:33px;top:33px}#stick::before{line-height:23px}footer{padding-left:130px}footer #go{font-size:15px}footer button{font-size:14px;padding:0 5px}#count{font-size:12px}#count b{font-size:17px}.pick span{font-size:12px}#menu{font-size:14px;min-width:80px}}
+#lks{display:grid;gap:8px;margin:10px 0}#lks button{display:grid;gap:2px;text-align:left;white-space:normal;min-height:56px;padding:8px 12px;background:#0b2026}#lks button::before,#lks button::after{content:none}#lks b{font-weight:600}#lks span{font-size:14px;color:var(--dim)}#lks [aria-pressed=true]{outline:2px solid var(--fire)}#lks [aria-pressed=true] b{color:var(--fire)}
+body:has(#look[open]) :is(footer,#stick,#tools,#join){visibility:hidden}#lk2{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));min-height:44px;z-index:2}#look{margin-bottom:10px}
+/* the drawn styles: soft panels instead of characters */
+.smooth{--bg:#0d1b2af0;--round:14px}.smooth[data-look="3"]{--round:0px}
+.smooth,.smooth :is(button,input,textarea){font-family:ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif}.smooth[data-look="3"],.smooth[data-look="3"] :is(button,input,textarea){font-family:"IBM Plex Mono",ui-monospace,monospace}
+.smooth button::before,.smooth button::after,.smooth button.main::before{content:none}
+.smooth :is(button,#tools button){border-radius:var(--round);padding:0 14px;background:#16304af0;box-shadow:inset 0 0 0 1.5px #ffffff2b}.smooth button:hover{background:#21466a}
+.smooth :is(button.main,#letter button.main){background:#ffb35c;color:#2a1405;box-shadow:inset 0 -3px 0 #d9792b}.smooth button.main:hover{background:#ffc47d}
+.smooth :is(#status,#help,#count,h1){border-radius:var(--round);padding-left:12px;padding-right:12px}
+.smooth :is(dialog,#letter,#join){border:2px solid #ffffff33;border-image:none;border-radius:calc(var(--round)*1.4);padding:18px!important}.smooth dialog .end{margin:10px -18px -18px!important;bottom:-18px;padding:8px 18px 14px;border-radius:0 0 calc(var(--round)*1.4) calc(var(--round)*1.4)}
+.smooth input[type=text],.smooth #letter textarea,.smooth #lks button{border-radius:var(--round)}.smooth #lks button{padding:10px 14px}.smooth input[type=text]{padding-left:12px;padding-right:12px}
+.smooth .pick span{border-radius:var(--round)}.smooth .pick input:checked+span{background:#2a5078;box-shadow:inset 0 0 0 2px #ffb35c}.smooth .pick input:checked+span::before{content:attr(data-t)}.smooth :is(#cols,#skins) .pick span::before,.smooth :is(#cols,#skins) span::before,.smooth :is(#cols,#skins) input:checked+span::before{content:"\25CF";font-size:24px}
+.smooth #stick{border-radius:50%;background:#0d1b2a80;box-shadow:inset 0 0 0 2px #ffffff40}.smooth[data-look="3"] #stick,.smooth[data-look="3"] #stick i{border-radius:0}.smooth #stick::before{content:none}.smooth #stick i{border-radius:50%;background:#ffb35cd9}.smooth #stick i::before{content:none}
+@media(pointer:coarse){.smooth footer button{padding:0 11px}.smooth footer :is(#pet,#fish,#talk){padding:0 10px}}
+@media(pointer:coarse) and (max-width:359px){.smooth footer button,.smooth footer :is(#pet,#fish,#talk){padding:0 7px}}
 </style></head><body>
-<canvas id="cv" role="img" aria-label="3D snowy forest clearing with a bonfire, drawn in ASCII characters"></canvas>
+<canvas id="cv" role="img" aria-label="3D snowy forest clearing with a bonfire"></canvas>
 <header><h1>Letters to the fire</h1><p id="count" role="timer"><span id="cwhat"></span> <b id="cnum"></b></p><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share><button id="menu" aria-expanded="false" aria-controls="tools">Menu</button></header>
 <div id="shade" hidden></div>
 <nav id="tools" aria-label="Game">
  <button id="swap" hidden></button><button id="inv" hidden>Copy invite link</button><button id="wh">Who's here</button><button id="circle">About this fire</button><button id="jo">My journal</button><button id="no">Kind notes</button><button id="add" hidden>Add a friend here</button>
- <button id="snd" aria-pressed="false">Sound off</button>
+ <button id="lk">Look: ASCII</button><button id="snd" aria-pressed="false">Sound off</button>
 </nav>
 <footer id="bar">
  <p id="status" aria-live="polite">Walking up to the clearing...</p>
@@ -149,7 +164,7 @@ dialog .end{position:sticky;bottom:-12px;margin:10px -12px -12px!important;paddi
 <div id="rub" role="group" aria-label="Petting Biscuit" hidden><p id="rubt" aria-live="polite"></p><button id="rubx" class="main">Done</button></div>
 <p id="nogl" hidden>This game needs WebGL to draw its 3D world, and this browser has it turned off. Try another browser or device.</p>
 
-<dialog id="join" aria-labelledby="jh"><form id="jf">
+<dialog id="join" aria-labelledby="jh"><button id="lk2" type="button">Look</button><form id="jf">
  <h2 id="jh" tabindex="-1">Come sit by the fire</h2>
  <p id="jp">Write down what you want to leave in the old year, then burn it. Come back before midnight, when the letters are read out by the fire.</p>
  <label for="nm">Your name</label><input id="nm" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" required>
@@ -188,6 +203,8 @@ dialog .end{position:sticky;bottom:-12px;margin:10px -12px -12px!important;paddi
 <dialog id="chat" aria-labelledby="chh"><h2 id="chh">Talk to Biscuit</h2>
  <p>Friends near him see his answer too.</p><div id="asks" class="acts"></div>
  <div class="row end"><button id="chx" class="main">Close</button></div></dialog>
+
+<dialog id="look" aria-labelledby="lkh"><h2 id="lkh">How it looks</h2><div id="lks"></div><p>Only on this device. Your friends keep their own.</p><div class="row end"><button id="lkx" class="main">Done</button></div></dialog>
 
 <dialog id="who" aria-labelledby="whh"><h2 id="whh">Who's at this fire</h2>
  <p id="whf" hidden></p><p id="whp"></p><ul id="wl"></ul><div class="row"><button id="wu" type="button" hidden></button><button id="wm" type="button" hidden></button></div>
@@ -235,6 +252,17 @@ const people=()=>[...locals,...remotes.values()];
 const mk=(i,n,c,h,k,x,z)=>({i,n,c,h,k,x,z,tx:x,tz:z,a:Math.atan2(-x,-z),ta:Math.atan2(-x,-z),s:0,j:0,y:0,vy:0,walk:0,sp:0,go:null,toss:false,tt:0,throwT:0,draft:'',pub:true,sit:0,want:0,paw:0,e:0,petT:0,up:null,sk:0,blink:R()*4});
 
 /* ---------- 3D world ---------- */
+/* ways to draw the scene, chosen per device. 0 letters, 1 cartoon, 2 painted, 3 pixels */
+const LOOKS=[['ASCII','Everything is drawn with letters.'],['Cartoon','Bright bands of light and ink outlines, like a storybook adventure.'],['Painted','Soft brush strokes on paper.'],['Pixel','Chunky squares, like an old console.']];
+let looks=0;try{looks=clamp(+localStorage.getItem('fire-look')||0,0,3)|0}catch{}
+// cartoon light comes in steps instead of a smooth fade. Surfaces made later pick the setting up by themselves
+const round=()=>looks===1||looks===2,lit=new Set(),TOON={TOON:''};{const set=THREE.Material.prototype.setValues;THREE.Material.prototype.setValues=function(v){set.call(this,v);if(this.isMeshPhongMaterial||this.isMeshLambertMaterial){lit.add(this);this.facets=this.flatShading;if(round())this.flatShading=false}};
+  for(const[k,C]of[['phong',THREE.MeshPhongMaterial],['lambert',THREE.MeshLambertMaterial]]){const l=THREE.ShaderLib[k],a='#include <envmap_fragment>';if(!l.fragmentShader.includes(a))console.warn('no cartoon light');
+    l.fragmentShader=l.fragmentShader.replace(a,`#ifdef TOON
+ {vec3 lt=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse;float br=dot(lt,vec3(.3,.55,.15))/max(.02,dot(diffuseColor.rgb,vec3(.3,.55,.15))),st=log2(max(br,.004))*.9,fl=floor(st);
+ outgoingLight=lt*exp2((fl+smoothstep(.44,.56,st-fl)-st+.15)/.9)+totalEmissiveRadiance;}
+#endif
+`+a);Object.defineProperty(C.prototype,'defines',{get:()=>looks===1?TOON:undefined,set(){},configurable:true})}}
 let gl=null;try{gl=new THREE.WebGLRenderer({canvas:$('cv'),antialias:false,powerPreference:'high-performance'})}catch{$('nogl').hidden=false;$('bar').hidden=$('tools').hidden=true}
 if(gl){
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), col=c=>(Array.isArray(c)?new THREE.Color(c[0]/255,c[1]/255,c[2]/255):new THREE.Color(c)).convertSRGBToLinear();
@@ -695,7 +723,7 @@ function fondle(dt){for(const p of people())p.cuT=Math.max(0,(p.cuT||0)-dt);cons
   if((c.ping+=dt)>4){c.ping=0;if(Date.now()-(c.last||0)>3000){p.du=[((p.du?.[0]||0)+1)%1000,38,''];enact(p);send()}}
   if(!c.on&&!kx&&!ky)c.idle=(c.idle||0)+dt;else c.idle=0;if(c.idle>40)uncuddle();
   c.trail=c.trail.filter(q=>(q.t+=dt)<.7);for(const q of c.trail)write('~',q.x,q.y,[225,240,250],1-q.t/.7);
-  if(cud&&!c.turn&&(c.on||c.key||!touch)){write('nnnn',c.x,c.y-H/wr,PAL[p.c]);write('\\__/',c.x,c.y,PAL[p.c])}}
+  if(looks){if(cud&&c.key)write('o',c.x,c.y,PAL[p.c])}else if(cud&&!c.turn&&(c.on||c.key||!touch)){write('nnnn',c.x,c.y-H/wr,PAL[p.c]);write('\\__/',c.x,c.y,PAL[p.c])}}
 const tapHim=()=>{const c=cud,k=touchAt(c.x,c.y);if(k>=0){c.at=k;c.rub=1;feelIt(k)}};
 function witness(){if(!solemn())growl(pickB(['Whoa. There it goes.','That was so brave.','Aw. Bye, letter.','You did it. You really did it.'],landed.size),4)}
 function biscuit(dt){const b=bear,c=Date.now()/1000,n=Math.floor(c/17);b.wake=Math.max(0,(b.wake||0)-dt);b.doT=Math.max(0,(b.doT||0)-dt);if(!b.doT)b.do='';b.fed=Math.max(0,(b.fed||0)-dt/90*(b.fed>0));
@@ -775,6 +803,31 @@ const post=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{
  float L(vec2 p){return dot(tone(texture2D(t,p,1.5).rgb),vec3(.3,.55,.15));}
  uniform highp sampler2D z;uniform float hasZ;uniform vec2 zs;float Q(vec2 p){return 260.-texture2D(z,p).r*259.9;}   // nearness: on any flat surface it changes evenly across the screen
  float ink(float k,vec2 f){return texture2D(g,vec2((mod(k,16.)+f.x)/16.,1.-(floor(k/16.)+1.-f.y)/14.)).r;}
+ #if LOOK>0
+ vec3 rich(vec3 c,float s,float lift){float l=dot(c,vec3(.3,.55,.15));c=max(vec3(0.),mix(vec3(l),c,s));return pow(c,vec3(lift));}
+ float edge(vec2 a,vec2 e){vec2 h=vec2(e.x,0.),v=vec2(0.,e.y);float m=Q(a)*2.;return smoothstep(.04,.12,(max(abs(Q(a-h)+Q(a+h)-m),abs(Q(a-v)+Q(a+v)-m))-.27)*2./m);}
+ float rnd(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}
+ float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rnd(i),rnd(i+vec2(1.,0.)),f.x),mix(rnd(i+vec2(0.,1.)),rnd(i+1.),f.x),f.y);}
+ vec3 scene(){vec2 px=1./zs;vec3 c;
+ #if LOOK==1
+  c=(S(u+px*vec2(.35,.15))+S(u+px*vec2(-.15,.35))+S(u+px*vec2(-.35,-.15))+S(u+px*vec2(.15,-.35)))*.25;c=rich(c,1.5,.92);c=mix(c,smoothstep(vec3(0.),vec3(1.),c),.35)*1.1;
+  if(hasZ>.5){vec2 w=px*max(1.,floor(zs.y/620.+.5));float k=0.;for(int i=0;i<4;i++)k+=edge(u+px*(vec2(mod(float(i),2.),floor(float(i)/2.))-.5),w);c=mix(c,c*c*.16+vec3(.012,.02,.045),k*.25*.92);}
+ #elif LOOK==2
+  // each spot takes the colour of whichever neighbouring patch is the most even: that is what a brush does
+  float n=soft(u*zs/16.),an=n*6.283;vec2 st=px*max(1.,zs.y/640.)*1.25;mat2 ro=mat2(cos(an),-sin(an),sin(an),cos(an));float best=1e3;c=vec3(0.);
+  for(int k=0;k<4;k++){vec2 d=vec2(k==0||k==3?-1.:1.,k<2?-1.:1.);vec3 a=vec3(0.),b=vec3(0.);for(int y=0;y<3;y++)for(int x=0;x<3;x++){vec3 e=tone(texture2D(t,u+ro*(d*vec2(float(x),float(y))*2.1)*st).rgb);a+=e;b+=e*e;}
+   a/=9.;b=abs(b/9.-a*a);float v=b.r+b.g+b.b;if(v<best){best=v;c=a;}}
+  c=rich(c+tone(glow(u))*.12,1.45,.74);vec2 pq=u*zs;float pa=soft(vec2(pq.x*.8+pq.y*.6,(pq.y*.8-pq.x*.6)*.35)*.22)*.35+soft(pq/45.)*.65;c*=.95+.13*pa;c=mix(c,c*vec3(1.05,1.,.93)+vec3(.02,.018,.012),.8);
+  if(hasZ>.5)c*=1.-edge(u,px*1.5)*.3*(.4+n);
+ #else
+  float b=max(3.,floor(res.y/210.+.5));vec2 id=floor(gl_FragCoord.xy/b),p=(id+.5)*b/res,d=b/res;c=(S(p+d*.22)+S(p-d*.22)+S(p+d*vec2(.22,-.22))+S(p-d*vec2(.22,-.22)))*.25;c=rich(c,1.55,.88);
+  if(hasZ>.5){vec2 a=(floor(p*zs)+.5)/zs;c*=1.-edge(a,max(px,floor(d*zs+.5)/zs))*.6;}
+  vec2 m=mod(id,4.);float o=mod(m.x+m.y*2.,4.)*.25+mod(floor(m.x*.5)+floor(m.y*.5)*2.,4.)*.0625-.47;c=floor(clamp(c,0.,1.)*11.+.5+o*.4)/11.;
+ #endif
+  vec2 q=u-.5;return clamp(c*(1.-dot(q,q)*.35),0.,1.);}
+ void main(){vec3 c=scene();vec2 big=cell*2.;vec4 w=texture2D(x,(floor(gl_FragCoord.xy/big)+.5)/xs);
+ if(w.a>.002){float br=max(w.r,max(w.g,w.b));c=mix(c*.24+vec3(.008,.014,.025),w.rgb/max(br,.01),br*ink(floor(w.a*255.+.5)-1.,fract(gl_FragCoord.xy/big)));}gl_FragColor=vec4(c,1.);}
+ #else
  void main(){vec3 bg=vec3(.006,.022,.03);vec2 q=u-.5;float vig=1.-dot(q,q)*.4;
  vec2 big=cell*2.;vec4 w=texture2D(x,(floor(gl_FragCoord.xy/big)+.5)/xs);                    // words sit in the grid, two cells tall
  if(w.a>.002){gl_FragColor=vec4(mix(bg,w.rgb,ink(floor(w.a*255.+.5)-1.,fract(gl_FragCoord.xy/big))),1.);return;}
@@ -787,7 +840,8 @@ const post=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{
  float gx=L(p+vec2(d.x,0.))-L(p-vec2(d.x,0.)),gy=L(p+vec2(0.,d.y))-L(p-vec2(0.,d.y));
  float n=fract(sin(dot(id,vec2(12.99,78.23)))*43758.5)-.5,v=clamp((mix(l,mx,.4)-.17)/.76,0.,1.),k=v<.012?0.:floor(clamp(pow(v,.86)*16.+n*.6,0.,15.));
  if(length(vec2(gx,gy))>.2&&v<.62&&mx>.14){float a=abs(gx),b=abs(gy);k=a>b*2.2?16.:b>a*2.2?17.:gx*gy>0.?19.:18.;}
- vec3 o=mix(vec3(l),c,1.9)*(1.15+.75*v)+.04;gl_FragColor=vec4(mix(bg+c*.24*vig,clamp(o*1.12*vig,0.,1.),ink(k,f)),1.);}`});
+ vec3 o=mix(vec3(l),c,1.9)*(1.15+.75*v)+.04;gl_FragColor=vec4(mix(bg+c*.24*vig,clamp(o*1.12*vig,0.,1.),ink(k,f)),1.);}
+ #endif`,defines:{LOOK:looks}});
 const ps2=new THREE.Scene();ps2.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));
 const snow=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:4200},()=>R()*28),3)),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},c:{value:V(0,0,0)},px:pm.uniforms.px,l:{value:1},x:{value:0},n:{value:.5}},
  vertexShader:'uniform float t,px,l,x,n;uniform vec3 c;varying float w;varying vec3 k;void main(){vec3 p=position;float v=.6+fract(p.x*7.)*.7;p+=vec3(sin(t*.5+p.z)*.8,-t*v,cos(t*.4+p.x)*.8);p.x+=x*(.7+fract(p.y*3.)*.6);p.z+=x*.35;p=mod(p-c,28.)-14.+c;vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(.05*px/max(.8,-m.z),1.2,12.);w=smoothstep(.6,2.5,-m.z)*step(0.,p.y)*step(fract(position.x*37.+position.z*11.),n);k=vec3(.42,.6,.64)+vec3(.8,.25,.05)*l*exp(-length(p)*.22);}',
@@ -797,11 +851,14 @@ const SHADE=[...' .,:;r+i*cxs%#&@|-/\\'],slot=new Map(),order=[];let sheetW=0,sh
 function ink(i){const g=gc.getContext('2d'),w=sheetW,h=sheetH,X=i%16*w,Y=(i/16|0)*h;g.save();g.beginPath();g.rect(X,Y,w,h);g.clip();g.fillStyle='#000';g.fillRect(X,Y,w,h);g.fillStyle='#fff';g.font=`${i<20?600:500} ${h*.86}px "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(i<20?SHADE[i]:order[i-20],X+w/2,Y+h*.54);g.restore()}
 function atlas(){sheetW=post.uniforms.cell.value.x*2;sheetH=post.uniforms.cell.value.y*2;gc.width=sheetW*16;gc.height=sheetH*14;for(let i=0;i<20+order.length;i++)ink(i);gt.dispose();gt.needsUpdate=true}
 function slotOf(c){let i=slot.get(c);if(i===undefined){if(order.length>=200){slot.clear();order.length=0}i=20+order.length;order.push(c);slot.set(c,i);ink(i);gt.needsUpdate=true}return i}
-function write(str,sx,sy,c,a=1){const l=[...str],x0=Math.round(sx/W*wc-l.length/2),y=wr-1-Math.floor(sy/H*wr);if(y<0||y>=wr)return;l.forEach((h,i)=>{const X=x0+i;if(X<0||X>=wc)return;const k=(y*wc+X)*4;words2[k]=c[0]*a;words2[k+1]=c[1]*a;words2[k+2]=c[2]*a;words2[k+3]=slotOf(h)+1})}
+function write(str,sx,sy,c,a=1){if(looks&&str==='<3')str='\u2665';const l=[...str],x0=Math.round(sx/W*wc-l.length/2),y=wr-1-Math.floor(sy/H*wr);if(y<0||y>=wr)return;l.forEach((h,i)=>{const X=x0+i;if(X<0||X>=wc)return;const k=(y*wc+X)*4;words2[k]=c[0]*a;words2[k+1]=c[1]*a;words2[k+2]=c[2]*a;words2[k+3]=slotOf(h)+1})}
 const wrap=(t,m)=>{const L=[];let l='';for(let w of t.split(/\s+/)){while([...w].length>m){if(l){L.push(l);l=''}L.push([...w].slice(0,m).join(''));w=[...w].slice(m).join('')}if(l&&[...l,...w].length+1>m){L.push(l);l=w}else l=l?l+' '+w:w}if(l)L.push(l);return L};
+// smooth surfaces for the cartoon and the painting, facets for the rest
+function setLook(n){looks=n;try{localStorage.setItem('fire-look',n)}catch{}post.defines.LOOK=n;post.needsUpdate=true;for(const m of lit){m.flatShading=m.facets&&!round();m.needsUpdate=true}
+  document.body.classList.toggle('smooth',n>0);document.body.dataset.look=n;for(const q of bulbAt)q.off=undefined;$('lk').textContent='Look: '+LOOKS[n][0];slow=0;seen=0;scale=1;gl.shadowMap.autoUpdate=true;layout()}
 function layout(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);gl.setPixelRatio(dpr);gl.setSize(W,H,false);cam.aspect=W/H;
   const h=Math.round(clamp(H/80,8,13)*dpr);post.uniforms.cell.value.set(Math.max(4,Math.round(h*.58)),h);post.uniforms.res.value.set(gl.domElement.width,gl.domElement.height);
-  const k=scale,w=Math.max(64,Math.round(W*k)),q=Math.max(64,Math.round(H*k));rt?.depthTexture?.dispose();rt?.dispose();
+  const k=scale*(round()?clamp(dpr,1.35,1.6):1),w=Math.max(64,Math.round(W*k)),q=Math.max(64,Math.round(H*k));rt?.depthTexture?.dispose();rt?.dispose();
   const hf=gl.capabilities.isWebGL2&&(gl.extensions.has('EXT_color_buffer_float')||gl.extensions.has('EXT_color_buffer_half_float'));
   rt=new THREE.WebGLRenderTarget(w,q,{type:hf?THREE.HalfFloatType:THREE.UnsignedByteType,generateMipmaps:gl.capabilities.isWebGL2,minFilter:gl.capabilities.isWebGL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
   if(gl.capabilities.isWebGL2){rt.depthTexture=new THREE.DepthTexture(w,q,THREE.UnsignedIntType);rt.depthTexture.minFilter=rt.depthTexture.magFilter=THREE.NearestFilter}
@@ -838,7 +895,7 @@ function draw(dt){
   fireL.intensity=(1.25+Math.min(heat,.9)*1.15+Math.max(0,heat-.9)*.5+punch*1.6)*fl;fireL.distance=25+heat*16+punch*14;
   const gs=(.85+heat*.5+punch*.9)*fl;pyre.scale.setScalar(.92+heat*.3);coalM.color.setRGB(1.7*fl+punch,.34*fl+punch*.4,.05);core.scale.setScalar(4+heat*3.6+punch*4);wide.scale.setScalar(10+heat*8+punch*10);core.material.color.setRGB(gs*.26,gs*.075,gs*.012);wide.material.color.setRGB(gs*.060,gs*.014,gs*.003);if(!calm)fireL.position.set(Math.sin(time*9)*.05,2.1+Math.sin(time*11)*.08,Math.cos(time*8)*.05);{const g=finT<0?0:1-Math.exp(-finT*(calm?.5:1.5)),pk=finT<0||calm?0:Math.exp(-finT*.7);   // midnight: light rolls out from the fire and stays
    topL.intensity=(heat*.18+punch*.6)*fl+g*(.3+pk*.6);topL.distance=34+g*75;hemi.intensity=.27+rise*.07*(finT<0?1:0)+g*(.2+pk*.3);hemi.color.lerpColors(HEMI[0],HEMI[2],g*.7);hemi.groundColor.lerpColors(HEMI[1],HEMI[3],g);motes.t.value=time%1e4;motes.r.value=Math.max(rise,.1+.16*(1-Math.exp(-landed.size/8)));motes.ff.value=(1-air.snow*.75)*(finT<0?1-rise*.6:1);motes.b.value=finT;lanterns()}
-  {let ch=false;bulbAt.forEach((q,k)=>{const h=Math.hypot(q[0]-cam.position.x,q[1]-cam.position.y,q[2]-cam.position.z)<4.5;if(h!==!!q.off){q.off=h;ch=true;T.position.set(q[0],q[1],q[2]);T.rotation.set(0,0,0);T.scale.set(h?0:1,h?0:1.2,h?0:1);T.updateMatrix();bulbs.setMatrixAt(k,T.matrix)}});if(ch)bulbs.instanceMatrix.needsUpdate=true}   // a bulb right at the lens would fill the picture
+  {let ch=false;bulbAt.forEach((q,k)=>{const h=Math.hypot(q[0]-cam.position.x,q[1]-cam.position.y,q[2]-cam.position.z)<4.5;if(h!==q.off){q.off=h;ch=true;T.position.set(q[0],q[1],q[2]);T.rotation.set(0,0,0);{const z=h?0:looks?.5:1;T.scale.set(z,z*1.2,z)}T.updateMatrix();bulbs.setMatrixAt(k,T.matrix)}});if(ch)bulbs.instanceMatrix.needsUpdate=true}   // a bulb right at the lens would fill the picture
   flashL.color.setRGB(...flash);flashL.intensity=.55;sky.material.uniforms.fl.value.setRGB(...flash);sky.material.uniforms.t.value=time;sky.material.uniforms.dim.value=1-.9*clamp(finT,0,1);sky.material.uniforms.h.value=h;snow.material.uniforms.t.value=time%1e4;snow.material.uniforms.x.value=air.x%28e3;snow.material.uniforms.n.value=air.snow;snow.material.uniforms.c.value.copy(cam.position);snow.material.uniforms.l.value=h;
   fill.position.copy(cam.position);fill.intensity=$('join').open?.6:.28;
   for(const p of people()){pose(p,dt);const q=!$('join').open&&cam.position.distanceTo(p.av.root.position)<24&&onScreen(p.x,p.av.root.position.y+(p.h===2?2.15:1.95),p.z);if(q)write(label(p.i,p.n),q[0],q[1],p===me()?[255,255,255]:PAL[p.c])}
@@ -1109,7 +1166,7 @@ function refresh(){roll();
   const all=`${n} ${n===1?'letter':'letters'}`,reading=show||!over()&&Object.keys(G.rd).length>0&&!shut;
   const s=over()?`Happy new year! ${all} went up with the old one.`:shut?'Everyone look up.':show?(show.i[0]==='P'?`A premonition for ${calledOf(show.i.slice(1))}.`:'The letters are being read.'):reading?'The letters are being read.':(p&&p.s===2?'Your letter is ready for the fire.':`${all} in the fire.`)+` Be back by ${back}.`;
   const nw=netWord(),trouble=p&&!over()&&!show&&nw&&!nw.startsWith('Looking')?nw:'';
-  const say=trouble||(touch&&p&&!over()&&!show&&p.s!==2&&Date.now()<hintT?'Drag the @ to walk. Drag the snow to look around.':s);if($('status').textContent!==say){$('status').textContent=say;$('status').classList.remove('rest');clearTimeout(refresh.t);if(touch&&!trouble)refresh.t=setTimeout(()=>{if(me())$('status').classList.add('rest')},9000)}
+  const say=trouble||(touch&&p&&!over()&&!show&&p.s!==2&&Date.now()<hintT?`Drag the ${looks?'circle':'@'} to walk. Drag the snow to look around.`:s);if($('status').textContent!==say){$('status').textContent=say;$('status').classList.remove('rest');clearTimeout(refresh.t);if(touch&&!trouble)refresh.t=setTimeout(()=>{if(me())$('status').classList.add('rest')},9000)}
   $('net').textContent=netWord()&&online?netWord():online?`You're online. Anyone who opens ${window.fireInvite?'your invite link':'this page'} joins the same fire. ${people().length} here now.`:'Playing on this screen only. Use "Add a friend here" to take turns.';
   $('when').textContent=`Midnight at this fire: ${at(MID)}, your time. Be back by ${back}. Just before midnight the letters are read out in a random order, and everyone gets a premonition for ${YEAR}.`;save();
 }
@@ -1184,6 +1241,8 @@ function roll(){findTwins();const here=new Set(people().map(p=>p.i)),own=new Set
   $('whp').textContent=`${here.size} here now, ${all.length} joined in total. Everyone keeps their own ID, even after they leave.`;
   $('wl').replaceChildren(...all.map(([i,n,c])=>{const l=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span'),k=mine(i);b.textContent=n+(own.has(i)?' (you)':'');b.style.color=`rgb(${PAL[c]})`;t.textContent=`#${i}, ${here.has(i)?'here now':'was here'}, ${k===1?'1 letter':(k||'no')+' letters'}`;l.append(b,t);if(!own.has(i)){const h=document.createElement('button');h.type='button';h.textContent='Hide';h.setAttribute('aria-label','Hide '+n);h.onclick=()=>hide(i);l.append(h)}return l}));
   $('wu').hidden=!hidden.size;$('wu').textContent=`Show the ${hidden.size} you hid`;const s=unmet().size;$('wm').hidden=!s||G.b.length<MAXL&&G.v.length<MAXV;$('wm').textContent=`Hide ${s} strangers`}
+LOOKS.forEach(([n,t],k)=>{const b=document.createElement('button'),i=document.createElement('b'),d=document.createElement('span');b.type='button';i.textContent=n;d.textContent=t;b.append(i,d);b.onclick=()=>{setLook(k);mark()};$('lks').append(b)});
+const mark=()=>[...$('lks').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===looks));$('lk').onclick=$('lk2').onclick=()=>{mark();$('look').showModal()};$('lkx').onclick=()=>$('look').close();
 $('wh').onclick=()=>{$('who').showModal();roll()};$('wx').onclick=()=>$('who').close();$('wu').onclick=unhide;$('wm').onclick=()=>{for(const i of unmet())hidden.add(i);dropLetters(z=>hidden.has(by(z)));G.v=G.v.filter(z=>!hidden.has(z[0]));sendG();refresh()};
 // ---------- kind notes
 let noteK=-1;function readNote(){const n=G.m.length;$('nn').hidden=n<2;if(!n){$('nt').textContent='The tree has no notes yet. Yours could be the first.';return}noteK=noteK<0?R()*n|0:(noteK+1)%n;$('nt').textContent=`"${G.m[noteK][1]}"`}
@@ -1221,7 +1280,7 @@ $('rubx').onclick=uncuddle;
 $('stick').onpointerdown=e=>{try{$('stick').setPointerCapture(e.pointerId)}catch{}st(e);$('stick').on=1};$('stick').onpointermove=e=>{if($('stick').on)st(e)};$('stick').onpointerup=$('stick').onpointercancel=()=>{$('stick').on=0;stick.x=stick.y=0;nub.style.transform=''};
 
 /* ---------- start ---------- */
-load();lights();tags();refresh();layout();addEventListener('resize',layout);document.fonts?.load('600 16px "IBM Plex Mono"').then(atlas).catch(()=>{});
+load();lights();tags();refresh();setLook(looks);addEventListener('resize',layout);document.fonts?.load('600 16px "IBM Plex Mono"').then(atlas).catch(()=>{});
 requestAnimationFrame(frame);if(journal().some(due))setTimeout(()=>{if(!busy())openJournal();else $('join').addEventListener('close',openJournal,{once:true})},900);if(!locals.length)openJoin();else{view.yaw=Math.atan2(me().x,me().z)+.5;addEventListener('pointerdown',()=>{if(!ac)sound(true)},{once:true})}connect();
 }
 }

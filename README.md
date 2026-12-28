@@ -1,6 +1,6 @@
 # Letters to the fire
 
-A cozy multiplayer place for New Year's Eve: a 3D world drawn entirely in ASCII characters. Walk around a snowy clearing where the wind moves the trees, fireflies drift about and the polar bear sleeps, strolls and comes over to keep you company. Write a letter to the old year, hold it over the bonfire and watch the words burn away.
+A cozy multiplayer place for New Year's Eve: a 3D world drawn entirely in ASCII characters, or as a cartoon, a painting or pixels if you prefer (**Menu**, then **Look**). Walk around a snowy clearing where the wind moves the trees, fireflies drift about and the polar bear sleeps, strolls and comes over to keep you company. Write a letter to the old year, hold it over the bonfire and watch the words burn away.
 
 - **Let go or remember.** Let a letter go for good, or keep a copy in a private journal that can bring it back to you a year later.
 - **Be together.** Sit side by side, share a blanket, hug, wave, throw a snowball, hand over hot cocoa, light sparklers, dance in step, high five, and pet, feed or talk to Biscuit the bear, or hang an anonymous kind note on the Christmas tree. There are no scores.
