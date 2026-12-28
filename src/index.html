@@ -190,7 +190,7 @@ dialog .end{position:sticky;bottom:-12px;margin:10px -12px -12px!important;paddi
  <div class="row end"><button id="chx" class="main">Close</button></div></dialog>
 
 <dialog id="who" aria-labelledby="whh"><h2 id="whh">Who's at this fire</h2>
- <p id="whf" hidden></p><p id="whp"></p><ul id="wl"></ul>
+ <p id="whf" hidden></p><p id="whp"></p><ul id="wl"></ul><div class="row"><button id="wu" type="button" hidden></button><button id="wm" type="button" hidden></button></div>
  <form id="gf" hidden><label for="gl">Friend at a different fire? Paste their invite link</label><input id="gl" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><p id="gm" role="status"></p><div class="row"><button>Go to their fire</button></div></form>
  <div class="row end"><button id="wx" class="main">Close</button></div></dialog>
 
@@ -225,8 +225,8 @@ function tick(){const t=Math.max(0,Math.ceil(left())),d=Math.floor(t/86400);$('c
 tick();
 
 /* ---------- shared game state: every page passes on what it knows, so the fire survives anyone leaving ---------- */
-// b: letters [id,colour,name,words] (words are '' when kept secret; an id is the writer's id plus 0-2). rd: which letter or premonition was read in which slot
-let G={b:[],rd:{},m:[],v:[]};                               // v: everyone who has joined [player id, name, colour]
+// b: letters [id,colour,name,words,key,signature] (words are '' when kept secret; an id is the writer's id plus 0-2). rd: which letter or premonition was read in which slot
+let G={b:[],rd:{},m:[],v:[]};                               // v: everyone who has joined [player id, name, colour, key, signature]
                                     // m: kind notes [random id, words]; nothing in them says who wrote them
 const PER=3, MAXL=60;
 let locals=[], act=0, remotes=new Map(), room=null, online=false, settled=false;
@@ -476,7 +476,7 @@ function festive(dt){roam(dt);const t=calm?0:time;for(let k=0;k<twinkle.length;k
  b.body.scale.y=.64+Math.sin(t*1.5)*.018;b.tail.position.x=on?Math.sin(time*14)*.1:0;b.eyes.forEach(e=>e.scale.y=on||b.nap&&b.rest||t%4.3<.13?.022:.1);
  if(on&&(b.beat=(b.beat||0)-dt)<0){b.beat=calm?1.2:.42;b.hearts.push({t:0,x:(R()-.5)*1.4})}b.hearts=b.hearts.filter(h=>(h.t+=dt)<2)}
 // one paper tag on the tree for every kind note
-const tagM=new THREE.InstancedMesh(BOX,new THREE.MeshBasicMaterial({color:new THREE.Color(1.15,1.0,.75)}),40);tagM.count=0;tagM.frustumCulled=false;scene.add(tagM);
+const tagM=new THREE.InstancedMesh(BOX,new THREE.MeshBasicMaterial({color:new THREE.Color(1.15,1.0,.75)}),80);tagM.count=0;tagM.frustumCulled=false;scene.add(tagM);
 function tags(){const o=new THREE.Object3D();G.m.forEach((_,k)=>{const a=k*2.4+.6,h=1.2+hsh(k,4)*3.2,q=2.35*(1-(h-.6)/6.4)+.06;o.position.set(TREE[0]+Math.sin(a)*q,ground(...TREE)+h,TREE[1]+Math.cos(a)*q);o.rotation.set(-.2,a,(hsh(k,6)-.5)*.6);o.scale.set(.2,.3,.03);o.updateMatrix();tagM.setMatrixAt(k,o.matrix)});tagM.count=G.m.length;tagM.instanceMatrix.needsUpdate=true}
 // dry winter grass poking through the snow
 {const v=[],c=[];for(let k=0;k<7;k++){const a=k/7*TAU,l=.75+hsh(k,2)*.5,x=Math.sin(a),z=Math.cos(a),o=.25+hsh(k,5)*.35;v.push(x*.08-z*.05,0,z*.08+x*.05,x*.08+z*.05,0,z*.08-x*.05,x*o,l,z*o);c.push(.10,.11,.05,.10,.11,.05,.62,.50,.24)}
@@ -742,7 +742,7 @@ function step(dt){
     if(p.paw&&!p.go){p.paw=0;if(byBear(p)<2)stroke(p)}
     if(p.petT>0&&!p.go){p.a+=turn(p.a,Math.atan2(bear.at[0]-p.x,bear.at[1]-p.z))*ease(10,dt);dirty=true}
     if(p===me()&&byBear(p)<3.6!==!!p.nb){p.nb=!p.nb;refresh()}
-    if(p.toss&&!p.go){const f=Math.atan2(-p.x,-p.z);p.a+=turn(p.a,f)*ease(12,dt);if(Math.abs(turn(p.a,f))<.15){p.toss=false;p.s=0;let k=0;while(G.b.some(b=>b[0]===p.i+k))k++;const id=p.i+k;toss(id,p.c,p.draft);if(p.mem?.on)remember(p,id);p.mem=null;G.b=[...G.b,[id,p.c,p.n,p.pub?p.draft:'']];p.draft='';p.pub=true;
+    if(p.toss&&!p.go){const f=Math.atan2(-p.x,-p.z);p.a+=turn(p.a,f)*ease(12,dt);if(Math.abs(turn(p.a,f))<.15){p.toss=false;p.s=0;let k=0;while(G.b.some(b=>b[0]===p.i+k))k++;const id=p.i+k;toss(id,p.c,p.draft);if(p.mem?.on)remember(p,id);p.mem=null;G.b=[...G.b,[id,p.c,clean(p.n,14),p.pub?clean(p.draft,240):'']];if(G.b.length>MAXL){const x=G.b.findLast(z=>tier(by(z))<2);if(x)dropLetters(z=>z===x)}p.draft='';p.pub=true;own(p);
       const n=locals.findIndex(q=>!mine(q.i));if(n>=0&&n!==act)p.next=BURN+1;sendG();refresh()}}
     if(p.next>0&&(p.next-=dt)<=0){const n=locals.findIndex(q=>!mine(q.i));if(n>=0&&p===me()){act=n;refresh()}}
   }
@@ -841,7 +841,7 @@ function draw(dt){
   {let ch=false;bulbAt.forEach((q,k)=>{const h=Math.hypot(q[0]-cam.position.x,q[1]-cam.position.y,q[2]-cam.position.z)<4.5;if(h!==!!q.off){q.off=h;ch=true;T.position.set(q[0],q[1],q[2]);T.rotation.set(0,0,0);T.scale.set(h?0:1,h?0:1.2,h?0:1);T.updateMatrix();bulbs.setMatrixAt(k,T.matrix)}});if(ch)bulbs.instanceMatrix.needsUpdate=true}   // a bulb right at the lens would fill the picture
   flashL.color.setRGB(...flash);flashL.intensity=.55;sky.material.uniforms.fl.value.setRGB(...flash);sky.material.uniforms.t.value=time;sky.material.uniforms.dim.value=1-.9*clamp(finT,0,1);sky.material.uniforms.h.value=h;snow.material.uniforms.t.value=time%1e4;snow.material.uniforms.x.value=air.x%28e3;snow.material.uniforms.n.value=air.snow;snow.material.uniforms.c.value.copy(cam.position);snow.material.uniforms.l.value=h;
   fill.position.copy(cam.position);fill.intensity=$('join').open?.6:.28;
-  for(const p of people()){pose(p,dt);const q=!$('join').open&&cam.position.distanceTo(p.av.root.position)<24&&onScreen(p.x,p.av.root.position.y+(p.h===2?2.15:1.95),p.z);if(q)write(p.n,q[0],q[1],p===me()?[255,255,255]:PAL[p.c])}
+  for(const p of people()){pose(p,dt);const q=!$('join').open&&cam.position.distanceTo(p.av.root.position)<24&&onScreen(p.x,p.av.root.position.y+(p.h===2?2.15:1.95),p.z);if(q)write(label(p.i,p.n),q[0],q[1],p===me()?[255,255,255]:PAL[p.c])}
   festive(dt);cosy(dt);together(dt);biscuit(dt);fondle(dt);falling();if(!busy()&&bear.nap&&bear.rest&&bear.love<=0&&!(bear.line&&bear.line.t<bear.line.d))for(let k=0;k<3;k++){const t=(time*.28+k/3)%1,o=onScreen(bear.at[0]+t*.7,ground(...bear.at)+1.1+t*1.3,bear.at[1]);if(o)write(t<.5?'z':'Z',o[0],o[1],[190,220,235],Math.sin(t*Math.PI))}
   if(!busy())for(const h of bear.hearts){const o=onScreen(bear.at[0]+h.x,ground(...bear.at)+1.9+h.t*.8,bear.at[1]);if(o)write('<3',o[0],o[1],[255,120,170],clamp(2-h.t,0,1))}
   let n=0;const put=(x,y,z,r,g,b,s)=>{if(n>=MAX)return;pp[n*3]=x;pp[n*3+1]=y;pp[n*3+2]=z;pc[n*3]=r;pc[n*3+1]=g;pc[n*3+2]=b;ps[n++]=s};
@@ -902,27 +902,72 @@ function chime(n){if(!ac||quiet)return;[0,2,4].forEach((k,i)=>{const S=[0,2,4,7,
 
 
 /* ---------- playing together ---------- */
-function send(){dirty=false;if(!room)return;room.presence({p:locals.map(p=>({i:p.i,n:p.n,c:p.c,h:p.h,k:p.k,x:+p.x.toFixed(2),z:+p.z.toFixed(2),a:+p.a.toFixed(2),s:p.s,j:p.j,b:p.sit,e:p.e,w:p.bl?1:0,g:p.hg,u:p.du}))}).catch(()=>{})}
-function sendG(){save();if(room)room.presence({b:G.b,rd:G.rd,m:G.m,v:G.v}).catch(()=>{});send()}
+function send(){dirty=false;if(!room)return;room.presence({p:locals.map(p=>({i:p.i,n:p.n,c:p.c,h:p.h,k:p.k,x:+p.x.toFixed(2),z:+p.z.toFixed(2),a:+p.a.toFixed(2),s:p.s,j:p.j,b:p.sit,e:p.e,w:p.bl?1:0,g:p.hg,u:p.du,q:p.q,y:p.proof}))}).catch(()=>{})}
+const mineToSign=z=>z.length<5&&locals.some(p=>p.key&&p.i===z[0].slice(0,8));   // ours, signature still to come: not sent before
+const nearest1st=a=>a.filter(z=>!mineToSign(z)).sort((x,y)=>tier(by(y))-tier(by(x)));   // ours and our friends' first, in case it is too much for the other side
+function sendG(){save();if(room)room.presence({b:nearest1st(G.b),rd:G.rd,m:G.m,v:nearest1st(roster())}).catch(()=>{});send()}
 setInterval(()=>{if(dirty)send()},80);
 const okId=i=>typeof i==='string'&&/^[a-z0-9]{8}$/.test(i),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 const tidy=(t,n)=>[...t.replace(/[\p{C}\p{Z}]+/gu,' ').trim()].slice(0,n).join('');
 const okL=z=>Array.isArray(z)&&typeof z[0]==='string'&&/^[a-z0-9]{8}[0-2]$/.test(z[0])&&int(z[1],0,5)&&typeof z[2]==='string'&&typeof z[3]==='string';
 const okR=i=>typeof i==='string'&&/^([a-z0-9]{8}[0-2]|P[a-z0-9]{8})$/.test(i);
 // take in letters and reading marks from someone else, or from this device's own memory
-const okN=z=>Array.isArray(z)&&typeof z[0]==='string'&&/^[a-z0-9]{8}$/.test(z[0])&&typeof z[1]==='string',MAXN=40;
+const okN=z=>Array.isArray(z)&&typeof z[0]==='string'&&/^[a-z0-9]{8}$/.test(z[0])&&typeof z[1]==='string',MAXN=80;
 const MAXV=80;
-function enrol(i,n,c){if(G.v.length>=MAXV||G.v.some(q=>q[0]===i))return false;G.v=[...G.v,[i,n,c]];return true}
-function merge(b,rd,quietly,m,v){let ch=false;
-  if(Array.isArray(v))for(const z of v.slice(0,MAXV))if(Array.isArray(z)&&okId(z[0])&&typeof z[1]==='string'&&int(z[2],0,5)&&enrol(z[0],tidy(z[1],14)||'Someone',z[2]))ch=true;
-  if(Array.isArray(m))for(const z of m.slice(0,MAXN))if(okN(z)&&G.m.length<MAXN&&!G.m.some(q=>q[0]===z[0])){const t=tidy(z[1],90);if(t){G.m=[...G.m,[z[0],t]];ch=true;tags()}}
-  if(Array.isArray(b))for(const z of b.slice(0,MAXL))if(okL(z)&&G.b.length<MAXL&&!G.b.some(q=>q[0]===z[0])){G.b=[...G.b,[z[0],z[1],tidy(z[2],14)||'Someone',tidy(z[3],240)]];ch=true;enrol(z[0].slice(0,8),tidy(z[2],14)||'Someone',z[1]);if(quietly){landed.add(z[0]);lights()}else toss(z[0],z[1])}
-  if(rd&&typeof rd==='object')for(const k of Object.keys(rd).slice(0,MAXS))if(/^\d{1,3}$/.test(k)&&+k<=MAXS&&okR(rd[k])&&G.rd[k]!==rd[k]&&(!G.rd[k]||rank(rd[k])<rank(G.rd[k]))){G.rd[k]=rd[k];ch=true}
+/* who wrote what: a player's id is made from a key that only their device has (sign.js), so nobody else can write, appear or join in that id.
+   Things without a signature come from before there were keys. They still count, unless their id turns out to belong to a key. */
+const K=window.fireKeys||null,clean=(t,n)=>tidy(tidy(String(t),n),n),by=z=>z[0].slice(0,8);
+const keyed=new Set(),pals=new Set(),hidden=new Set(),quiet1=new Set(),brought=new Map(),through=new Map();let redo=false,heard=[],claims=[];
+const isLocal=i=>locals.some(p=>p.i===i);
+// when the fire is full, those who have really been here with us come before names we only know from hearsay
+const tier=i=>isLocal(i)?3:pals.has(i)?2:1;
+const sigOf=(z,n,what)=>!K||z[n]===undefined&&z[n+1]===undefined?false:K.ok(by(z),z[n],z[n+1],what)??null;     // null: not known yet
+const letterText=z=>['letter',z[0],z[1],z[2],z[3]],nameText=z=>['name',z[0],z[1],z[2]];
+const twin=(a,b)=>a[0][8]===b[0][8]&&a[1]===b[1]&&a[2]===b[2]&&a[3]===b[3];
+function dropLetters(f){const n=G.b.length;G.b=G.b.filter(z=>{if(!f(z))return true;landed.delete(z[0]);return false});if(G.b.length<n)lights();return G.b.length<n}
+function known(i){if(keyed.has(i))return;keyed.add(i);if(!isLocal(i))dropLetters(z=>by(z)===i&&!z[5]);G.v=G.v.filter(z=>z[0]!==i||z[4]||isLocal(i))}
+function enrol(i,n,c,q,g){const k=G.v.findIndex(z=>z[0]===i);if(k>=0){if(!g||G.v[k][4])return false;G.v[k]=[i,n,c,q,g];return true}
+  if(G.v.length>=MAXV){const t=Math.min(...G.v.map(z=>tier(z[0])));if(t>=tier(i))return false;const x=G.v.map(z=>tier(z[0])).lastIndexOf(t);G.v=G.v.filter((_,j)=>j!==x)}
+  G.v=[...G.v,g?[i,n,c,q,g]:[i,n,c]];return true}
+const same=n=>n.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+// people who came back with a new id (another browser, a private window) leave old ones behind: an id that never burned a letter
+// and is not here now is left out when someone else in the list has the same name
+function roster(){const here=new Set(people().map(p=>p.i)),wrote=new Set(G.b.map(by)),real=z=>here.has(z[0])||wrote.has(z[0]),best=new Map();
+  for(const z of G.v){const o=best.get(same(z[1]));if(!o||real(z)>real(o)||real(z)===real(o)&&!!z[4]>=!!o[4])best.set(same(z[1]),z)}return G.v.filter(z=>real(z)||best.get(same(z[1]))===z)}
+// two different people with one name: show a bit of the id too
+let twins=new Set();function findTwins(){const m=new Map();for(const[i,n]of[...people().map(p=>[p.i,p.n]),...G.b.map(z=>[by(z),z[2]]),...roster()]){const k=same(n);m.set(k,(m.get(k)||new Set()).add(i))}twins=new Set([...m].filter(q=>q[1].size>1).map(q=>q[0]))}
+const label=(i,n)=>twins.has(same(n))?`${n} #${i.slice(0,4)}`:n;
+// from: the page it came from, 'store' for the online copy, '' for this device's own memory (checked when it was taken in)
+function merge(b,quietly,m,v,from){let ch=false;const top=from==='store'?1200:0;
+  if(Array.isArray(v))for(const z of v.slice(0,top||MAXV))if(Array.isArray(z)&&okId(z[0])&&typeof z[1]==='string'&&int(z[2],0,5)&&!hidden.has(z[0])){
+    const g=from===''?!!z[4]:sigOf(z,3,nameText(z)),n=clean(z[1],14)||'Someone';if(g===null||!g&&(z[4]!==undefined||keyed.has(z[0]))||g&&n!==z[1])continue;if(g)known(z[0]);if(enrol(z[0],n,z[2],g?z[3]:0,g?z[4]:0))ch=true}
+  if(Array.isArray(m))for(const z of m.slice(0,top||MAXN))if(okN(z)&&G.m.length<MAXN&&!G.m.some(q=>q[0]===z[0])){const t=clean(z[1],90),n=brought.get(from)||0;if(!t||from&&n>=(top?56:12))continue;brought.set(from,n+1);G.m=[...G.m,[z[0],t]];ch=true;tags()}   // no page can fill the tree alone
+  if(Array.isArray(b))for(const z of b.slice(0,top||MAXL))if(okL(z)&&!hidden.has(by(z))){
+    const i=by(z),g=from===''?!!z[5]:sigOf(z,4,letterText(z)),o=[z[0],z[1],clean(z[2],14)||'Someone',clean(z[3],240)];if(g===null){if(quietly)quiet1.add(z[0]);continue}
+    if(!g&&(z[5]!==undefined||keyed.has(i)||isLocal(i)&&from!==''&&K)||g&&(o[2]!==z[2]||o[3]!==z[3]))continue;if(g){known(i);o.push(z[4],z[5])}
+    const k=G.b.findIndex(q=>q[0]===z[0]);if(k>=0){if(g&&!G.b[k][5]){G.b[k]=o;ch=true}continue}
+    const w=G.b.findIndex(q=>!q[5]!==!g&&twin(q,o));if(w>=0){if(g){const was=G.b[w][0];G.b[w]=o;landed.delete(was);landed.add(o[0]);enrol(i,o[2],o[1]);ch=true}continue}   // a letter from before keys, now signed by its writer
+    if(G.b.length>=MAXL){const t=G.b.map(q=>tier(by(q))),l=Math.min(...t);if(l>=tier(i))continue;const x=G.b[t.lastIndexOf(l)];dropLetters(q=>q===x)}
+    G.b=[...G.b,o];ch=true;enrol(i,o[2],o[1]);if(quietly||quiet1.has(o[0])){landed.add(o[0]);lights()}else toss(o[0],o[1])}
   return ch}
+// gives a player of this device a key if they have none yet, and signs what is theirs
+async function own(p){if(!K)return;try{
+  if(!p.key){const k=await K.make(),was=p.i;if(p.key)return;
+    G.b=G.b.map(z=>by(z)!==was?z:[k.id+z[0][8],z[1],clean(z[2],14)||'Someone',clean(z[3],240)]);for(const j of[0,1,2])if(landed.delete(was+j))landed.add(k.id+j);
+    G.v=G.v.filter(z=>z[0]!==was);p.i=k.id;p.q=k.pub;p.key=k.key;p.n=clean(p.n,14)||'Someone';keyed.add(p.i);enrol(p.i,p.n,p.c)}
+  keyed.add(p.i);for(const z of G.b)if(by(z)===p.i&&!z[5]){const g=await K.sign(p.key,letterText(z));if(!z[5])z.push(p.q,g)}
+  for(const z of G.v)if(z[0]===p.i&&!z[4]){const g=await K.sign(p.key,nameText(z));if(!z[4])z.push(p.q,g)}
+  if(window.fireSid&&!p.proof)p.proof=await K.sign(p.key,['here',p.i,window.fireSid]);
+  sendG();refresh()}catch(e){console.warn('signing',e)}}
+if(K)K.ready=()=>{redo=true;hear(heard)};
+const unmet=()=>new Set([...G.b.map(by),...G.v.map(z=>z[0])].filter(i=>tier(i)<2));
+function hide(i){hidden.add(i);dropLetters(z=>by(z)===i);G.v=G.v.filter(z=>z[0]!==i);redo=true;hear(heard);sendG();refresh()}
+function unhide(){hidden.clear();through.clear();redo=true;hear(heard,true);sendG();refresh()}
 const KEY='fire:'+(window.fireCode||'here');
-function save(){try{localStorage.setItem(KEY,JSON.stringify({G,act,nk:noted,l:locals.map(({i,n,c,h,k,x,z,draft,pub,sit,s,mem})=>({i,n,c,h,k,x,z,draft,pub,sit,mem,s:s===2?2:0}))}))}catch{}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return;merge(d.G.b,d.G.rd,true,d.G.m,d.G.v);noted=int(d.nk,0,99)?d.nk:0;
-  locals=d.l.filter(o=>okId(o.i)&&[o.x,o.z].every(Number.isFinite)).slice(0,8).map(o=>Object.assign(mk(o.i,tidy(String(o.n),14)||'Someone',int(o.c,0,5)?o.c:0,int(o.h,0,3)?o.h:0,int(o.k,0,4)?o.k:0,o.x,o.z),{draft:String(o.draft||'').slice(0,240),pub:o.pub!==false,mem:o.mem&&typeof o.mem==='object'?{on:!!o.mem.on,t:String(o.mem.t||'').slice(0,60),y:o.mem.y!==false}:null,sit:int(o.sit,0,SEATS.length)?o.sit:0,s:o.s===2&&o.draft?2:0}));act=int(d.act,0,locals.length-1)?d.act:0;for(const p of locals)enrol(p.i,p.n,p.c);for(const b of G.b)enrol(b[0].slice(0,8),b[2],b[1])}catch{}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({G,act,nk:noted,hid:[...hidden],pals:[...pals].slice(-200),l:locals.map(({i,n,c,h,k,x,z,draft,pub,sit,s,mem,q,key})=>({i,n,c,h,k,x,z,draft,pub,sit,mem,q,key,s:s===2?2:0}))}))}catch{}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return;for(const i of d.hid||[])if(okId(i))hidden.add(i);for(const i of d.pals||[])if(okId(i))pals.add(i);merge(d.G.b,true,d.G.m,d.G.v,'');
+  {const now=slotNow(),got=new Set();for(const k of Object.keys(d.G.rd||{}))if(/^\d{1,3}$/.test(k)&&+k<=MAXS&&+k>=now&&okR(d.G.rd[k])&&!got.has(d.G.rd[k])){got.add(d.G.rd[k]);G.rd[k]=d.G.rd[k]}}noted=int(d.nk,0,99)?d.nk:0;
+  locals=d.l.filter(o=>okId(o.i)&&[o.x,o.z].every(Number.isFinite)).slice(0,8).map(o=>Object.assign(mk(o.i,tidy(String(o.n),14)||'Someone',int(o.c,0,5)?o.c:0,int(o.h,0,3)?o.h:0,int(o.k,0,4)?o.k:0,o.x,o.z),{draft:String(o.draft||'').slice(0,240),pub:o.pub!==false,mem:o.mem&&typeof o.mem==='object'?{on:!!o.mem.on,t:String(o.mem.t||'').slice(0,60),y:o.mem.y!==false}:null,sit:int(o.sit,0,SEATS.length)?o.sit:0,s:o.s===2&&o.draft?2:0,...(K&&o.key&&typeof o.q==='string'?{key:o.key,q:o.q}:{})}));act=int(d.act,0,locals.length-1)?d.act:0;for(const p of locals){if(p.key)keyed.add(p.i);enrol(p.i,p.n,p.c)}for(const b of G.b)enrol(b[0].slice(0,8),b[2],b[1])}catch{}}
 
 /* ---------- the last minutes: letters are read in a random order, then everyone gets a premonition ---------- */
 // Time before midnight is cut into slots that are the same for everybody. In each slot every page picks the same next item, so nobody has to lead.
@@ -932,7 +977,7 @@ const rank=i=>hash(i)+(i[0]==='P'?2**32:0);         // letters first, premonitio
 const everyone=()=>new Set([...people().map(p=>p.i),...G.b.map(b=>b[0].slice(0,8))]);
 const items=()=>[...G.b.filter(b=>b[3]).map(b=>b[0]),   // letters kept secret are never announced
   ...[...everyone()].map(i=>'P'+i)];
-const nameOf=i=>people().find(p=>p.i===i)?.n||G.b.find(b=>b[0].slice(0,8)===i)?.[2]||'Someone', hueOf=i=>people().find(p=>p.i===i)?.c??G.b.find(b=>b[0].slice(0,8)===i)?.[1]??1;
+const nameOf=i=>people().find(p=>p.i===i)?.n||G.b.find(b=>b[0].slice(0,8)===i)?.[2]||'Someone', calledOf=i=>label(i,nameOf(i)), hueOf=i=>people().find(p=>p.i===i)?.c??G.b.find(b=>b[0].slice(0,8)===i)?.[1]??1;
 const SEEN=[
  'You send a two-line email you have been putting off for a year. The reply comes in 14 minutes, and it moves you to another city by summer.',
  'A stranger sits next to you on a delayed train. Three years from now you will call this the day you met your best friend.',
@@ -996,42 +1041,57 @@ let show=null,wasSlot=null;const born=Date.now();
 const slotNow=()=>Math.ceil((left()-TAIL)/SLOT);
 const unread=()=>{const d=new Set(Object.values(G.rd));return items().filter(i=>!d.has(i)).sort((a,b)=>rank(a)-rank(b))};
 const readAt=()=>MID-(TAIL+(items().length+2)*SLOT)*1000;      // two spare slots for people who turn up late
+// Everyone works the order out alone, from the letters. What other pages say they have read is only used
+// for slots that passed before this page was open, and never makes this page skip a letter it was here for.
+let cameIn=null;
+// Such a report only counts if the letter could have had its turn by then.
+function catchUp(k){const list=items().sort((a,b)=>rank(a)-rank(b)),real=new Map(list.map((i,n)=>[i,list.length+3-n]));let got=false;for(let s=Math.min(MAXS,list.length+3);s>k;s--){if(s<=cameIn||G.rd[s])continue;
+    const read=new Set(Object.values(G.rd)),n=new Map();for(const c of claims){const i=c[s];if(okR(i)&&real.get(i)>=s&&(!read.has(i)||i===G.rd[k]))n.set(i,(n.get(i)||0)+1)}
+    const i=[...n.keys()].sort((a,b)=>n.get(b)-n.get(a)||rank(a)-rank(b))[0];if(!i)continue;if(i===G.rd[k]){delete G.rd[k];wasSlot=null}G.rd[s]=i;got=true}return got}
 function ceremony(){
   const k=slotNow();if(k<1||over()){if(show){show=null;hush()}if(wasSlot!==0&&k<1){wasSlot=0;refresh()}return}
   // back in the middle of it: first listen to what the others have already read
-  if(k<=MAXS&&settled&&(remotes.size||Date.now()-born>20000||!room)){const u=unread(),begun=Object.keys(G.rd).length>0;
-    if(!G.rd[k]&&u.length&&(begun||k<=u.length+2)&&k!==wasSlot){G.rd[k]=u[0];sendG()}wasSlot=k}
+  if(k<=MAXS&&settled&&(remotes.size||Date.now()-born>20000||!room)){cameIn??=k;let ch=k>=cameIn-1&&catchUp(k);const u=unread(),begun=Object.keys(G.rd).some(s=>+s>k);
+    if(!G.rd[k]&&u.length&&(begun||k<=u.length+2)&&k!==wasSlot){G.rd[k]=u[0];ch=true}wasSlot=k;
+    // a letter that reached the others a moment before us: read it together with them. It must be one that is really here and unread
+    if(k<=u.length+3){const s=new Set(claims.map(c=>c[k])),i=u.find(i=>s.has(i));if(i&&(!G.rd[k]||rank(i)<rank(G.rd[k]))){G.rd[k]=i;ch=true}}
+    if(ch)sendG()}
   const i=G.rd[k];if(!i){if(show){show=null;hush();refresh()}return}
   if(show?.i===i)return;const end=MID-(TAIL+(k-1)*SLOT)*1000;let h,l,c;
-  if(i[0]==='P'){const q=i.slice(1);h=`${nameOf(q)}, your ${YEAR}`;l=premonition(q);c=hueOf(q)}
-  else{const b=G.b.find(b=>b[0]===i);if(!b)return;h=b[3]?`${b[2]} wrote`:b[2];l=b[3]||'burned a letter and kept the words secret.';c=b[1]}
+  if(i[0]==='P'){const q=i.slice(1);h=`${calledOf(q)}, your ${YEAR}`;l=premonition(q);c=hueOf(q)}
+  else{const b=G.b.find(b=>b[0]===i);if(!b)return;h=b[3]?`${label(by(b),b[2])} wrote`:label(by(b),b[2]);l=b[3]||'burned a letter and kept the words secret.';c=b[1]}
   show={i,h,l,c:PAL[c].map(v=>lerp(v,255,.25)),t:performance.now(),end};chime(k);for(let q=0;q<(calm?25:90);q++)spark((R()-.5)*.8,TOP+R(),(R()-.5)*.8,(R()-.5)*1.3,2+R()*3.4,(R()-.5)*1.3,LIN[c],3+R()*3,{s:.14,w:R()*6,at:R()*1.6});speak(h+(l.startsWith('burned a')?' ':': ')+l);refresh()}
 function hush(){try{speechSynthesis.cancel()}catch{}}
 function speak(t){hush();if(quiet)return;try{const v=speechSynthesis.getVoices().filter(v=>v.localService),u=new SpeechSynthesisUtterance(t),lang=navigator.language.slice(0,2);if(!v.length)return;   // voices on this device only, so letters are never sent to a speech service
   u.voice=v.find(v=>v.lang.startsWith(lang))||v[0];u.lang=u.voice.lang;u.rate=t.length>190?1.25:1;speechSynthesis.speak(u)}catch{}}
-const met=new Set();
-function hear(peers){                                       // everything here comes from other people's pages: check it all
+const met=new Set(),done=new Map();
+function hear(peers,hush1){heard=peers;claims=[];const again=redo;redo=false;   // everything here comes from other people's pages: check it all
   const seen=new Set();let ch=false,grew=false,first=!settled;
-  for(const e of peers){if(e.sameTab||e.kind!=='viewer')continue;const q=e.presence||{},past=first||!met.has(e.peer);if(Array.isArray(q.p))met.add(e.peer);
+  for(const e of peers){if(e.sameTab||e.kind!=='viewer')continue;const q=e.presence||{},past=hush1||first||!met.has(e.peer);if(e.peer!=='store'&&q.rd&&typeof q.rd==='object')claims.push(q.rd);if(Array.isArray(q.p))met.add(e.peer);
     if(Array.isArray(q.p))for(const o of q.p.slice(0,8)){
-      if(!o||!okId(o.i)||locals.some(l=>l.i===o.i)||seen.size>=30||typeof o.n!=='string'||!int(o.c,0,5)||!int(o.h,0,3)||!int(o.k,0,4)||![o.x,o.z,o.a].every(Number.isFinite))continue;
+      if(!o||!okId(o.i)||isLocal(o.i)||hidden.has(o.i)||seen.size>=30||typeof o.n!=='string'||!int(o.c,0,5)||!int(o.h,0,3)||!int(o.k,0,4)||![o.x,o.z,o.a].every(Number.isFinite))continue;
+      if(o.y!==undefined&&K){const g=e.sid?K.ok(o.i,o.q,o.y,['here',o.i,e.sid]):false;if(!g)continue;if(!keyed.has(o.i)){known(o.i);ch=true}
+        const w=through.get(e.sid)||new Set();if(!pals.has(o.i)&&w.size<8){w.add(o.i);through.set(e.sid,w);pals.add(o.i);redo=true}}
+      else if(keyed.has(o.i)||seen.has(o.i))continue;
       seen.add(o.i);const n=[...o.n.replace(/[\p{C}\p{Z}]+/gu,' ').trim()].slice(0,14).join('')||'Someone',x=clamp(o.x,-EDGE,EDGE),z=clamp(o.z,-EDGE,EDGE);let p=remotes.get(o.i);
       if(!p){p=mk(o.i,n,o.c,o.h,o.k,x,z);p.j=o.j;p.e=o.e;remotes.set(o.i,p);ch=true;if(enrol(o.i,n,o.c))grew=true}
       p.far=!!e.far;p.n=n;p.c=o.c;p.h=o.h;p.k=o.k;p.tx=x;p.tz=z;p.ta=o.a%TAU;p.s=int(o.s,0,3)?o.s:0;p.sit=int(o.b,0,SEATS.length)?o.b:0;if(int(o.e,0,999)&&o.e!==p.e){p.e=o.e;happy(p)}p.bl=o.w===1&&p.sit>0;if(Array.isArray(o.g)&&int(o.g[0],0,999)&&okId(o.g[1])&&o.g[0]!==(p.hg?.[0]??0)){const was=p.hg||p.old;p.hg=o.g;if(was)hugged(p,o.g[1])}if(Array.isArray(o.u)&&int(o.u[0],0,999)&&int(o.u[1],1,40)&&(o.u[1]<8||o.u[1]>9)&&(o.u[2]===''||okId(o.u[2]))&&o.u[0]!==(p.du?.[0]??0)){const was=p.du||p.old;p.du=o.u.slice(0,3);if(was)enact(p)}p.old=1;if(o.j!==p.j){p.j=o.j;if(!p.y&&!p.sit)p.vy=4.6}
     }
-    if(merge(q.b,q.rd,past,q.m,q.v)){ch=grew=true}
+    const l=done.get(e.peer);if(!again&&l&&l[0]===q.b&&l[1]===q.m&&l[2]===q.v)continue;done.set(e.peer,[q.b,q.m,q.v]);if(merge(q.b,past,q.m,q.v,e.peer==='store'?'store':e.sid||e.peer)){ch=grew=true}
   }
   for(const[k,p]of remotes)if(!seen.has(k)){drop(p);remotes.delete(k);ch=true}
   if(ch){if(grew)sendG();refresh();if($('join').open)freeColour()}
+  if(redo)setTimeout(()=>{if(redo)hear(heard)},0)
 }
 async function connect(){
+  await Promise.all(locals.map(own));
   const none=setTimeout(()=>settled=true,4000);
   try{room=window.claude?.use?await window.claude.use('room'):null}catch{room=null}
   if(!room){clearTimeout(none);settled=true;refresh();return}
   const lost=()=>{room=null;online=false;remotes.forEach(drop);remotes.clear();settled=true;refresh()};
   room.onConnection(c=>{online=c;refresh()},()=>{});
   room.onPeers(c=>{hear(c.peers);if(!settled&&!connect.w)connect.w=setTimeout(()=>{settled=true;refresh()},1800)},lost);
-  sendG();
+  await Promise.all(locals.map(own));sendG();
 }
 
 /* ---------- controls ---------- */
@@ -1047,7 +1107,7 @@ function refresh(){roll();
   $('pet').hidden=!p||!p.nb||!!p.sit||/^(five|dance)/.test(nearby(p));$('fish').hidden=$('talk').hidden=$('pet').hidden;$('talk').disabled=!!p&&p.toss||solemn();$('fish').disabled=$('pet').disabled=!!p&&p.toss;{const k=$('pet').hidden?nearby(p):'',q=k.startsWith('hug')&&people().find(q=>'hug'+q.i===k);$('act').hidden=!k;{const w=k.match(/^(five|dance)(.+)/),o=w&&people().find(q=>q.i===w[2]);if(o)$('act').dataset.t=(w[1]==='five'?'High five ':'Dance with ')+o.n;else $('act').dataset.t=''}$('tog').hidden=!p||people().length<2||!!show&&!over()||p.toss;$('act').textContent=$('act').dataset.t||(q?`Hug ${q.n}`:k==='blanket'?(p.bl||beside(p)?.bl?'Fold the blanket':'Share a blanket'):'Read the kind notes');$('sit').hidden=!p||!$('pet').hidden||/^(five|dance)/.test(k);$('sit').textContent=p&&(p.sit||p.want)?'Stand up':show&&!over()?'Sit and listen':'Sit down'}$('sit').disabled=!!p&&p.toss;$('jump').style.display=p?.sit?'none':'';
   $('add').hidden=!p||locals.length>7||over();$('swap').hidden=locals.length<2;if(p)$('swap').textContent='Playing: '+p.n;
   const all=`${n} ${n===1?'letter':'letters'}`,reading=show||!over()&&Object.keys(G.rd).length>0&&!shut;
-  const s=over()?`Happy new year! ${all} went up with the old one.`:shut?'Everyone look up.':show?(show.i[0]==='P'?`A premonition for ${nameOf(show.i.slice(1))}.`:'The letters are being read.'):reading?'The letters are being read.':(p&&p.s===2?'Your letter is ready for the fire.':`${all} in the fire.`)+` Be back by ${back}.`;
+  const s=over()?`Happy new year! ${all} went up with the old one.`:shut?'Everyone look up.':show?(show.i[0]==='P'?`A premonition for ${calledOf(show.i.slice(1))}.`:'The letters are being read.'):reading?'The letters are being read.':(p&&p.s===2?'Your letter is ready for the fire.':`${all} in the fire.`)+` Be back by ${back}.`;
   const nw=netWord(),trouble=p&&!over()&&!show&&nw&&!nw.startsWith('Looking')?nw:'';
   const say=trouble||(touch&&p&&!over()&&!show&&p.s!==2&&Date.now()<hintT?'Drag the @ to walk. Drag the snow to look around.':s);if($('status').textContent!==say){$('status').textContent=say;$('status').classList.remove('rest');clearTimeout(refresh.t);if(touch&&!trouble)refresh.t=setTimeout(()=>{if(me())$('status').classList.add('rest')},9000)}
   $('net').textContent=netWord()&&online?netWord():online?`You're online. Anyone who opens ${window.fireInvite?'your invite link':'this page'} joins the same fire. ${people().length} here now.`:'Playing on this screen only. Use "Add a friend here" to take turns.';
@@ -1060,10 +1120,11 @@ let picked=false;$('cols').onchange=()=>picked=true;
 function freeColour(){if(picked)return;const used=new Set(people().map(p=>p.c)),c=[0,1,2,3,4,5].findIndex(i=>!used.has(i));$('col'+(c<0?R()*6|0:c)).checked=true}
 function openJoin(){const more=locals.length>0;$('jh').textContent=more?'Who else is here?':'Come sit by the fire';$('jp').textContent=more?'They share this screen and take their turn after you.':'Write down what you want to leave in the old year, then burn it. Come back before midnight, when the letters are read out by the fire.';
   $('nm').value='';picked=false;freeColour();$('hat'+(R()*4|0)).checked=true;$('join').showModal();(touch?$('jh'):$('nm')).focus()}
-$('jf').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim();if(!n){$('nm').value='';return}
+let joining1=false;
+$('jf').onsubmit=async e=>{e.preventDefault();const n=clean($('nm').value,14);if(!n){$('nm').value='';return}if(joining1)return;joining1=true;const id=K?await K.make().catch(()=>null):null;joining1=false;if(id)keyed.add(id.id);
   let x=0,z=0,best=-1;for(let k=0;k<30;k++){const a=R()*TAU,r=4+R()*.9,q=[Math.sin(a)*r,Math.cos(a)*r],d=Math.min(9,...people().map(p=>Math.hypot(p.x-q[0],p.z-q[1])));if(d>best){best=d;[x,z]=q}}   // the emptiest spot
-  locals.push(mk(uid(),n,pickOf('col'),pickOf('hat'),pickOf('skin'),x,z));
-  if(locals.length===1){sound(true);hintT=Date.now()+9000;setTimeout(refresh,9100)}if(!me()||mine(me().i)||locals.length===1){act=locals.length-1;view.yaw=Math.atan2(x,z)+(W<H?.3:.55);view.pitch=.2}$('join').close();{const p=locals.at(-1);enrol(p.i,p.n,p.c)}sendG();refresh()};
+  locals.push(Object.assign(mk(id?.id||uid(),n,pickOf('col'),pickOf('hat'),pickOf('skin'),x,z),id&&{q:id.pub,key:id.key}));
+  if(locals.length===1){sound(true);hintT=Date.now()+9000;setTimeout(refresh,9100)}if(!me()||mine(me().i)||locals.length===1){act=locals.length-1;view.yaw=Math.atan2(x,z)+(W<H?.3:.55);view.pitch=.2}$('join').close();{const p=locals.at(-1);enrol(p.i,p.n,p.c);own(p)}sendG();refresh()};
 function openLetter(){const p=me();p.s=1;p.go=null;p.want=p.paw=p.gat=0;p.side=openSide(p);$('tx').value=p.draft;$('pub').checked=p.pub;{const m=p.mem||{};$('k1').checked=!!m.on;$('k0').checked=!m.on;$('mem').hidden=!m.on;$('mt').value=m.t||'';$('ma').checked=m.y!==false}count();$('letter').showModal();$('tx').focus();send()}
 const count=()=>$('left').textContent=`${240-$('tx').value.length} characters left`;
 $('tx').oninput=()=>{count();me().draft=$('tx').value};$('pub').onchange=()=>me().pub=$('pub').checked;
@@ -1118,11 +1179,12 @@ $('jo').onclick=openJournal;$('jc').onclick=copyOut;$('jx').onclick=()=>$('jr').
 const netWord=()=>{const q=window.fireNet?.().state;return remotes.size||!q||q==='ok'?'':q==='blocked'?'A friend is trying to join, but this network blocks it. One of you try mobile data.':q==='relays'?'Can\'t reach the meeting servers, so friends can\'t find you. Try another network.':'Looking for friends...'};
 if(window.fireGo){$('whf').hidden=$('gf').hidden=false;$('gf').onsubmit=e=>{e.preventDefault();save();const r=window.fireGo($('gl').value);$('gm').textContent=r==='same'?'That is this fire. You are both in the right place.':r?'Going there...':'That link has no fire in it. Ask your friend to tap Menu, then Copy invite link.'}}
 const savedWord=()=>{const q=window.fireNet?.().saved;return q==='ok'?' Saved online, locked with the key in your invite link.':q==='off'?' Can\'t reach the online copy right now. Will keep trying.':''};
-function roll(){const here=new Set(people().map(p=>p.i)),own=new Set(locals.map(p=>p.i)),all=[...G.v].sort((a,b)=>here.has(b[0])-here.has(a[0]));$('wh').textContent=`Who's here (${here.size})`;if(!$('who').open)return;
+function roll(){findTwins();const here=new Set(people().map(p=>p.i)),own=new Set(locals.map(p=>p.i)),all=roster().sort((a,b)=>here.has(b[0])-here.has(a[0]));$('wh').textContent=`Who's here (${here.size})`;if(!$('who').open)return;
   if(window.fireName)$('whf').textContent=`Fire code ${window.fireName}. Friends must see the same code here. ${netWord()||(remotes.size?(window.fireNet().far?'Connected through a relay, so friends may move with a small delay.':'Connected.'):'Nobody else is connected right now.')}${savedWord()}`;
   $('whp').textContent=`${here.size} here now, ${all.length} joined in total. Everyone keeps their own ID, even after they leave.`;
-  $('wl').replaceChildren(...all.map(([i,n,c])=>{const l=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span'),k=mine(i);b.textContent=n+(own.has(i)?' (you)':'');b.style.color=`rgb(${PAL[c]})`;t.textContent=`#${i}, ${here.has(i)?'here now':'was here'}, ${k===1?'1 letter':(k||'no')+' letters'}`;l.append(b,t);return l}))}
-$('wh').onclick=()=>{$('who').showModal();roll()};$('wx').onclick=()=>$('who').close();
+  $('wl').replaceChildren(...all.map(([i,n,c])=>{const l=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span'),k=mine(i);b.textContent=n+(own.has(i)?' (you)':'');b.style.color=`rgb(${PAL[c]})`;t.textContent=`#${i}, ${here.has(i)?'here now':'was here'}, ${k===1?'1 letter':(k||'no')+' letters'}`;l.append(b,t);if(!own.has(i)){const h=document.createElement('button');h.type='button';h.textContent='Hide';h.setAttribute('aria-label','Hide '+n);h.onclick=()=>hide(i);l.append(h)}return l}));
+  $('wu').hidden=!hidden.size;$('wu').textContent=`Show the ${hidden.size} you hid`;const s=unmet().size;$('wm').hidden=!s||G.b.length<MAXL&&G.v.length<MAXV;$('wm').textContent=`Hide ${s} strangers`}
+$('wh').onclick=()=>{$('who').showModal();roll()};$('wx').onclick=()=>$('who').close();$('wu').onclick=unhide;$('wm').onclick=()=>{for(const i of unmet())hidden.add(i);dropLetters(z=>hidden.has(by(z)));G.v=G.v.filter(z=>!hidden.has(z[0]));sendG();refresh()};
 // ---------- kind notes
 let noteK=-1;function readNote(){const n=G.m.length;$('nn').hidden=n<2;if(!n){$('nt').textContent='The tree has no notes yet. Yours could be the first.';return}noteK=noteK<0?R()*n|0:(noteK+1)%n;$('nt').textContent=`"${G.m[noteK][1]}"`}
 function openNotes(){readNote();const full=noted>=3||G.m.length>=MAXN;$('nx').disabled=$('nb').disabled=full;$('nx').placeholder=full?(noted>=3?'You have left three notes. Thank you.':'The tree is full of notes.'):'You made it through this year.';if(!$('notes').open)$('notes').showModal()}

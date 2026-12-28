@@ -10,9 +10,9 @@ const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += Str
 const un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0))
 const hash = async t => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))
 
-// mine(): all of this page's presence. direct(): ids of pages already reached over WebRTC. changed(): someone came, moved or left.
-export function carry({code, sid, mine, direct, changed, urls = RELAYS}) {
-  const far = new Map(), socks = new Map(), seen = new Set(), parts = new Map(), signer = createSigner()
+// self: this page's own key (sign.js), so nobody can speak for another page. mine(): all of this page's presence. direct(): ids of pages already reached over WebRTC. changed(): someone came, moved or left.
+export function carry({code, self, mine, direct, changed, urls = RELAYS}) {
+  const sid = self.sid, far = new Map(), socks = new Map(), seen = new Set(), parts = new Map(), signer = createSigner()
   let key, topic, kind, seq = Date.now(), beats = 0, stepAt = 0, stepT = 0, owed = null, owedT = 0, hiT = 0, asleep = 0
   const ready = (async () => {
     key = await crypto.subtle.importKey('raw', await hash('letters-to-the-fire key ' + code), 'AES-GCM', false, ['encrypt', 'decrypt'])
@@ -25,8 +25,8 @@ export function carry({code, sid, mine, direct, changed, urls = RELAYS}) {
   async function post(type, data) {
     await ready
     if (!up().length) return
-    const n = ++seq, iv = crypto.getRandomValues(new Uint8Array(12))
-    const body = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify({f: sid, n, t: type, d: data}))))
+    const n = ++seq, z = await self.seal(type, data, n), iv = crypto.getRandomValues(new Uint8Array(12))
+    const body = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify({f: sid, n, t: type, d: data, z}))))
     const text = b64(iv) + b64(body), all = Math.ceil(text.length / PIECE)
     for (let i = 0; i < all; i++) {
       const ev = await createEvent(topic, `${sid}.${n}.${i}.${all}.${text.slice(i * PIECE, (i + 1) * PIECE)}`, signer)
@@ -50,8 +50,11 @@ export function carry({code, sid, mine, direct, changed, urls = RELAYS}) {
     let o
     try { o = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: un64(whole.slice(0, 16))}, key, un64(whole.slice(16))))) } catch { return }
     if (o?.f !== m[1] || o.n !== +m[2] || !o.d || typeof o.d !== 'object' || Array.isArray(o.d)) return
+    const proved = !!o.z
+    if (proved && (o.z[1] !== o.n || await self.check(o.z, o.t, o.d) !== o.f)) return
     let q = far.get(o.f)
-    if (!q) { if (far.size >= 30) return; far.set(o.f, q = {data: {}, n: 0}); if (o.t === 'say') hello()   // missed how they started: ask
+    if (q && q.proved !== proved) { if (q.proved) return; far.delete(o.f); q = null }     // the real one is here: forget what others said in its name
+    if (!q) { if (far.size >= 30) return; far.set(o.f, q = {data: {}, n: 0, proved}); if (o.t === 'say') hello()   // missed how they started: ask
       else if (o.t === 'here') setTimeout(() => post('here', mine()), 100) }   // they answered a hello that may be out of date by now, say if we joined since
     q.at = Date.now()
     const d = {...o.d}; if (o.n < q.n) delete d.p; else if (d.p) q.n = o.n     // an old position may arrive late
@@ -91,7 +94,8 @@ export function carry({code, sid, mine, direct, changed, urls = RELAYS}) {
   return {
     up: () => up().length,
     hello,
-    far: () => { const d = direct(); return [...far].filter(([k]) => !d.has(k)).map(([k, q]) => [k, q.data]) },
+    far: () => { const d = direct(); return [...far].filter(([k]) => !d.has(k)).map(([k, q]) => [k, q.data, q.proved]) },
+    proved: id => !!far.get(id)?.proved,
     say(patch) {
       if (!strangers()) return
       const {p, ...rest} = patch
